@@ -1,0 +1,43 @@
+# Environment & Secrets (NEVER commit)
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.p12
+*.pfx
+*.secret
+*.credentials
+credentials*
+secrets*
+*token*
+*apikey*
+
+# Platform & Tooling State
+.vercel/
+.netlify/
+.github-local/
+node_modules/
+dist/
+build/
+coverage/
+
+# Internal Draft Docs
+blueprint-*.md
+rencana-*.md
+PLAN.md
+WORKFLOW*.md
+NOTES*.md
+scratch/
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+.vscode/
+.idea/
+
+.vercel

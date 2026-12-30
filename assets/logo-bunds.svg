@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Logo Bunds Pizza dan Mam Salad">
+  <rect width="64" height="64" rx="16" fill="#C63D24"/>
+  <circle cx="32" cy="32" r="22" fill="#FAF6F0" fill-opacity="0.14"/>
+  <path d="M18 44L32 16L46 44C41.5 46.8 36.8 48 32 48C27.2 48 22.5 46.8 18 44Z" fill="#FAF6F0"/>
+  <path d="M18 44C22.5 46.8 27.2 48 32 48C36.8 48 41.5 46.8 46 44L44.2 40.4C40.4 42.6 36.3 43.6 32 43.6C27.7 43.6 23.6 42.6 19.8 40.4L18 44Z" fill="#E39D34"/>
+  <circle cx="32" cy="29" r="3" fill="#C63D24"/>
+  <circle cx="27" cy="37" r="2.6" fill="#C63D24"/>
+  <circle cx="37" cy="36.5" r="2.6" fill="#C63D24"/>
+  <path d="M41 18C47 16 52 19 52 25C46 26 42 23 41 18Z" fill="#2D6A45"/>
+</svg>

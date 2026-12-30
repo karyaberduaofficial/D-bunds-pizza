@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" width="640" height="200" role="img" aria-label="Panduan 4 Pilihan Pinggiran Extra Bite Bunds Pizza">
+  <rect width="640" height="200" rx="18" fill="#FAF6F0"/>
+  <g font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">
+    <g transform="translate(80, 86)">
+      <circle r="48" fill="#E5B676" stroke="#C78C3E" stroke-width="4"/>
+      <circle r="34" fill="#D95338"/>
+      <circle r="29" fill="#FBE6B2"/>
+      <circle cx="-10" cy="-8" r="5" fill="#C63D24"/>
+      <circle cx="11" cy="6" r="5" fill="#C63D24"/>
+      <circle cx="-6" cy="12" r="4" fill="#2D6A45"/>
+      <text y="74" font-size="13" font-weight="700" fill="#1F1915">Original Empuk</text>
+      <text y="92" font-size="12" font-weight="600" fill="#2D6A45">Gratis</text>
+    </g>
+    <g transform="translate(240, 86)">
+      <circle r="48" fill="#E5B676" stroke="#C78C3E" stroke-width="4"/>
+      <circle r="41" fill="none" stroke="#9B3222" stroke-width="8" stroke-dasharray="16 10" stroke-linecap="round"/>
+      <circle r="32" fill="#D95338"/>
+      <circle r="27" fill="#FBE6B2"/>
+      <circle cx="-9" cy="-6" r="5" fill="#9B3222"/>
+      <circle cx="10" cy="8" r="5" fill="#9B3222"/>
+      <text y="74" font-size="13" font-weight="700" fill="#1F1915">Extra Bite Sosis</text>
+      <text y="92" font-size="12" font-weight="600" fill="#C63D24">+Rp13.300</text>
+    </g>
+    <g transform="translate(400, 86)">
+      <circle r="48" fill="#E5B676" stroke="#C78C3E" stroke-width="4"/>
+      <circle r="41" fill="none" stroke="#D18824" stroke-width="9" stroke-dasharray="12 12" stroke-linecap="round"/>
+      <circle r="32" fill="#D95338"/>
+      <circle r="27" fill="#FBE6B2"/>
+      <rect x="-12" y="-10" width="9" height="7" rx="3" fill="#D18824"/>
+      <rect x="4" y="4" width="9" height="7" rx="3" fill="#D18824"/>
+      <text y="74" font-size="13" font-weight="700" fill="#1F1915">Extra Bite Nugget</text>
+      <text y="92" font-size="12" font-weight="600" fill="#C63D24">+Rp13.300</text>
+    </g>
+    <g transform="translate(560, 86)">
+      <circle r="48" fill="#E5B676" stroke="#C78C3E" stroke-width="4"/>
+      <circle r="41" fill="none" stroke="#F6C945" stroke-width="9" stroke-dasharray="22 8" stroke-linecap="round"/>
+      <circle r="32" fill="#D95338"/>
+      <circle r="27" fill="#FFF1C2"/>
+      <circle cx="-8" cy="-8" r="5" fill="#F0B429"/>
+      <circle cx="9" cy="6" r="5" fill="#F0B429"/>
+      <circle cx="8" cy="-10" r="3.5" fill="#2D6A45"/>
+      <text y="74" font-size="13" font-weight="700" fill="#1F1915">Extra Bite Keju</text>
+      <text y="92" font-size="12" font-weight="600" fill="#C63D24">+Rp17.300</text>
+    </g>
+  </g>
+</svg>
