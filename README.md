@@ -1,31 +1,20 @@
-# Bunds Pizza & Mam Salad — Website UMKM Kuliner
+# Bunds Pizza & Mam Salad — Web PWA Kuliner UMKM
 
-Website katalog interaktif dan sistem **Pemesanan Online Anti-Antre** untuk UMKM kuliner **Bunds Pizza & Mam Salad** (Jerukgamping, Krian, Sidoarjo).
+Aplikasi web (**Progressive Web App / PWA**) untuk katalog interaktif, pratinjau **3D Pizza yang dapat diputar**, sistem **Pemesanan Online Anti-Antre**, serta manajemen operasional multi-role bagi UMKM kuliner **Bunds Pizza & Mam Salad** (Jerukgamping, Krian, Sidoarjo).
 
 ## Fitur Utama
-- **Pemesanan Online Anti-Antre & Live Kitchen Queue** — menampilkan perkiraan antrean oven, estimasi waktu matang dinamis sesuai isi pesanan, serta pemilih slot jam ambil atau kirim per 30 menit (*Hari Ini* & *Pre-Order Besok*).
-- **Tiket Antrean Digital & QR Pickup** — menerbitkan nomor tiket antrean (`#BP-...`), hitung mundur waktu siap secara langsung, pelacak 4 tahap dapur, serta kode QR untuk pengambilan cepat di outlet tanpa menunggu lama.
-- **Katalog Visual 22 Menu** — meliputi lini *Pizza Premium Mozzarella (24 cm)*, *Pizza Reguler Hemat*, *Paket Hemat & Rame-Rame*, *Mam Salad Buah & Sayur*, *Macaroni Schotel*, dan *Sinom Dingin*, dilengkapi pencarian cepat, multi-filter, sortir, serta daftar favorit.
-- **Kustomisasi Pesanan Lengkap** — pilihan potongan (8 / 12 potong), pinggiran *Extra Bite* (Sosis, Nugget, Keju), preferensi saus, 11 *extra topping*, hingga pilihan ukuran & dressing *Mam Salad*.
-- **Rakitan Interaktif Paket Rame-Rame (4 Rasa)** — pratinjau kotak 2×2 untuk memilih sendiri 4 varian pizza *small* dalam satu box.
-- **Kalkulator Porsi Acara (2–40 Orang)** — rekomendasi otomatis paket arisan, ulang tahun, keluarga, dan rapat kantor lengkap dengan estimasi biaya per orang.
-- **Voucher Pesan Langsung & Estimator Ongkir Lokal** — dukungan potongan langsung, rekomendasi pasangan produk, dan estimasi ongkir zona Krian–Sidoarjo.
-- **Informasi Outlet & Radar Mobil OTR** — jadwal operasional harian, tautan rute Google Maps, dan papan informasi Mobil OTR (*On The Road*).
+- **Beranda Modern & Interaktif 3D Pizza (360°)** — pelanggan dapat memutar dan memiringkan loyang pizza 3D secara langsung, mengganti varian topping & pinggiran *Extra Bite* secara visual, dilengkapi animasi halus pada setiap guliran halaman.
+- **Progressive Web App (PWA)** — dapat dipasang langsung ke layar utama ponsel maupun desktop, mendukung akses katalog & tiket QR secara *offline*, serta navigasi bawah bergaya aplikasi mobile.
+- **Pemesanan Online Anti-Antre & Live Kitchen Queue** — menampilkan antrean oven, estimasi waktu matang dinamis sesuai isi pesanan, pemilih slot jam ambil atau kirim per 30 menit, serta **Tiket Antrean Digital + QR Pickup** dengan hitung mundur waktu siap.
+- **Etalase Foto Nyata Pinggiran Extra Bite (24 cm)** — perbandingan visual 4 pilihan pinggiran (*Original Empuk*, *Extra Bite Sosis*, *Extra Bite Nugget*, dan *Extra Bite Keju Lumer*) dengan indikator tekstur rasa dan tombol penerapan cepat.
+- **Sistem 5 Role Operasional + Mode Demo** — simulasi alur kerja terpadu untuk **Pelanggan**, **Kasir Outlet**, **Dapur (KDS)**, **Kurir & Tim Mobil OTR**, dan **Pemilik UMKM (Owner)** dengan pengisian akun demo otomatis, sinkronisasi status dapur langsung, kontrol stok *sold out*, cetak struk, serta ekspor laporan harian.
+- **Katalog Visual 22 Menu & Rakitan Paket Rame-Rame** — lengkap dengan pencarian, multi-filter, sortir, kustomisasi potongan & 11 *extra topping*, pemilih 4 rasa dalam 1 kotak, serta kalkulator porsi acara hingga 40 orang dengan informasi diskon grosir.
+- **Kartu Stempel Loyalitas, Voucher & Radar Mobil OTR** — kartu stempel digital 5× transaksi untuk pelanggan, 3 voucher pesan langsung, estimator ongkir zona Krian–Sidoarjo, serta papan jadwal Mobil OTR.
 
 ## Tautan Publik UMKM
 - **Website Live:** https://bunds-pizza-mam-salad.vercel.app
 - **Google Maps Outlet:** https://maps.app.goo.gl/sPvVJ1skuoathcNj9
 - **Instagram Resmi:** https://www.instagram.com/bunds_pizza/
-
-## Struktur Proyek
-```text
-.
-├── index.html       # Struktur halaman utama & modal interaktif
-├── styles.css       # Sistem desain responsif Warm Culinary Craft
-├── app.js           # Logika antrean, estimasi waktu, katalog, keranjang & tiket QR
-├── vercel.json      # Konfigurasi header keamanan & caching aset statis
-└── assets/          # Aset fotografi produk kuliner & ilustrasi vektor SVG
-```
 
 ## Tim Pengembang
 Dikembangkan bersama oleh tim **Karya Berdua Official**:

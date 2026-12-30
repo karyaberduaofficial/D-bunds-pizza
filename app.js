@@ -3,8 +3,19 @@
 const STORE_WA_NUMBER = '6289516531413';
 const OVEN_BATCH_CAPACITY = 3; // 3 loyang 24 cm per oven batch
 
+const STORAGE_KEYS = {
+  cart: 'bunds_cart_v4',
+  favs: 'bunds_favs_v4',
+  orders: 'bunds_orders_v4',
+  reviews: 'bunds_reviews_v4',
+  ticket: 'bunds_active_ticket_v4',
+  ops: 'bunds_ops_v4',
+  stamps: 'bunds_stamps_v4',
+  role: 'bunds_role_v4'
+};
+
 const CATEGORY_NOTES = {
-  all: 'Menampilkan seluruh 22 menu Bunds Pizza (Reguler, Premium, Paket), Mam Salad, dan Minuman. Gunakan filter cepat di atas untuk menyaring.',
+  all: 'Menampilkan seluruh 22 menu Bunds Pizza (Reguler, Premium, Paket), Mam Salad, dan Minuman. Status stok tersinkron otomatis dari Dashboard Kasir/Owner.',
   premium: 'Ukuran loyang 24 cm (8 potong / opsi 12 potong) — sudah termasuk keju Mozzarella lumer. Bisa tambah pinggiran Extra Bite & 11 extra topping.',
   reguler: 'Ukuran loyang 24 cm (8 potong) — tanpa keju cheddar/mozzarella. Pilihan paling hemat untuk camilan sore atau stok keluarga.',
   paket: 'Paket bundling hemat 2 loyang dan Paket Rame-Rame (1 box isi 4 pizza ukuran small yang bisa dirakit sendiri rasanya).',
@@ -25,10 +36,66 @@ const SAUCE_PREFS = [
 ];
 
 const EXTRA_BITES = [
-  { id: 'none', label: 'Pinggiran Original Empuk', price: 0 },
-  { id: 'bite-sosis', label: 'Extra Bite Sosis', price: 13300 },
-  { id: 'bite-nugget', label: 'Extra Bite Nugget', price: 13300 },
-  { id: 'bite-keju', label: 'Extra Bite Keju', price: 17300 }
+  {
+    id: 'none',
+    shortName: 'Original Empuk',
+    label: 'Pinggiran Original Empuk',
+    price: 0,
+    extraMins: 0,
+    ringClass: 'is-original',
+    badge: 'Klasik Homemade',
+    badgeHot: false,
+    img: 'assets/crust-original.jpg',
+    desc: 'Pinggiran roti panggang keemasan buatan harian yang lembut di dalam, gurih ringan tanpa bantet.',
+    savoryPct: 74,
+    meltPct: 35,
+    tip: 'Cocok untuk kamu yang ingin rasa topping pizza lebih menonjol dengan tekstur roti empuk klasik.'
+  },
+  {
+    id: 'bite-sosis',
+    shortName: 'Extra Bite Sosis',
+    label: 'Extra Bite Sosis',
+    price: 13300,
+    extraMins: 2,
+    ringClass: 'is-sosis',
+    badge: 'Favorit Keluarga',
+    badgeHot: false,
+    img: 'assets/crust-sosis.jpg',
+    desc: 'Isian potongan sosis sapi padat di sekeliling pinggiran loyang 24 cm — setiap gigitan akhir tetap berdaging.',
+    savoryPct: 92,
+    meltPct: 60,
+    tip: 'Sangat pas dipasangkan dengan Pizza Smokedbeef, Ayam Lada Hitam, atau Sausage Lover.'
+  },
+  {
+    id: 'bite-nugget',
+    shortName: 'Extra Bite Nugget',
+    label: 'Extra Bite Nugget',
+    price: 13300,
+    extraMins: 2,
+    ringClass: 'is-nugget',
+    badge: 'Ramah Anak',
+    badgeHot: false,
+    img: 'assets/crust-nugget.jpg',
+    desc: 'Pinggiran unik berisi potongan nugget ayam renyah keemasan yang paling disukai anak-anak hingga remaja.',
+    savoryPct: 88,
+    meltPct: 55,
+    tip: 'Pilihan utama untuk keluarga & ulang tahun anak — pinggiran tidak pernah tersisa di piring!'
+  },
+  {
+    id: 'bite-keju',
+    shortName: 'Extra Bite Keju Lumer',
+    label: 'Extra Bite Keju',
+    price: 17300,
+    extraMins: 2,
+    ringClass: 'is-keju',
+    badge: '🔥 Paling Laris',
+    badgeHot: true,
+    img: 'assets/crust-keju.jpg',
+    desc: 'Isian keju lumer melimpah di pinggiran loyang 24 cm yang meleleh hangat saat ditarik dari kotak.',
+    savoryPct: 95,
+    meltPct: 98,
+    tip: 'Tips dapur: Paling nikmat dipasangkan dengan Pizza Meat Lover atau Beef Pepperoni selagi panas.'
+  }
 ];
 
 const EXTRA_TOPPINGS = [
@@ -96,7 +163,8 @@ const MENU_ITEMS = [
     tags: ['bestseller', 'mozza', 'ramah-anak'],
     meta: '24 cm · 2–3 orang · Sapi & Dairy',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Beef Pepperoni'
   },
   {
     id: 'beef-pepperoni',
@@ -110,7 +178,8 @@ const MENU_ITEMS = [
     tags: ['bestseller', 'mozza'],
     meta: '24 cm · 2–3 orang · Sapi & Dairy',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Pizza Meat Lover'
   },
   {
     id: 'cheesy-lover',
@@ -124,7 +193,8 @@ const MENU_ITEMS = [
     tags: ['bestseller', 'mozza', 'ramah-anak'],
     meta: '24 cm · 2–3 orang · Full Keju',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Chicken Cheese'
   },
   {
     id: 'chicken-cheese',
@@ -137,7 +207,8 @@ const MENU_ITEMS = [
     tags: ['mozza', 'ramah-anak'],
     meta: '24 cm · 2–3 orang · Ramah Anak',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Cheesy Lover'
   },
   {
     id: 'roastbeef',
@@ -150,7 +221,8 @@ const MENU_ITEMS = [
     tags: ['mozza'],
     meta: '24 cm · 2–3 orang · Sapi & Dairy',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Pizza Smokedbeef'
   },
   {
     id: 'tropical-beef',
@@ -163,7 +235,8 @@ const MENU_ITEMS = [
     tags: ['mozza'],
     meta: '24 cm · 2–3 orang · Gurih-Segar',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Ayam Lada Hitam'
   },
   {
     id: 'sausage-lover',
@@ -176,7 +249,8 @@ const MENU_ITEMS = [
     tags: ['mozza', 'ramah-anak'],
     meta: '24 cm · 2–3 orang · Ramah Anak',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Pizza Sosis Jumbo'
   },
   {
     id: 'seafood-cheese',
@@ -189,7 +263,8 @@ const MENU_ITEMS = [
     tags: ['mozza'],
     meta: '24 cm · 2–3 orang · Seafood & Dairy',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Cheesy Lover'
   },
 
   // Pizza Reguler (4)
@@ -205,7 +280,8 @@ const MENU_ITEMS = [
     tags: ['bestseller', 'hemat', 'ramah-anak'],
     meta: '24 cm · Tanpa Keju · 8 Potong',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Pizza Sosis Jumbo'
   },
   {
     id: 'reg-sosis-jumbo',
@@ -218,7 +294,8 @@ const MENU_ITEMS = [
     tags: ['hemat', 'ramah-anak'],
     meta: '24 cm · Tanpa Keju · 8 Potong',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Pizza Original'
   },
   {
     id: 'reg-smokedbeef',
@@ -232,7 +309,8 @@ const MENU_ITEMS = [
     tags: ['bestseller', 'hemat'],
     meta: '24 cm · Tanpa Keju · 8 Potong',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Pizza Ayam Lada Hitam'
   },
   {
     id: 'reg-ayam-lada',
@@ -245,7 +323,8 @@ const MENU_ITEMS = [
     tags: ['hemat'],
     meta: '24 cm · Tanpa Keju · 8 Potong',
     loyangWeight: 1,
-    customizer: 'pizza'
+    customizer: 'pizza',
+    substitute: 'Pizza Smokedbeef'
   },
 
   // Paket Hemat & Rame-Rame (4)
@@ -261,7 +340,8 @@ const MENU_ITEMS = [
     tags: ['bestseller', 'ramah-anak'],
     meta: '4 Pizza Small · 4–6 orang · Bisa Mix Rasa',
     loyangWeight: 1.5,
-    customizer: 'builder'
+    customizer: 'builder',
+    substitute: 'Paket Hemat 2'
   },
   {
     id: 'paket-1',
@@ -274,7 +354,8 @@ const MENU_ITEMS = [
     tags: ['hemat'],
     meta: '2 Loyang 24 cm · 16 Potong',
     loyangWeight: 2,
-    customizer: 'simple'
+    customizer: 'simple',
+    substitute: 'Paket Hemat 2'
   },
   {
     id: 'paket-2',
@@ -288,7 +369,8 @@ const MENU_ITEMS = [
     tags: ['mozza', 'ramah-anak'],
     meta: '2 Loyang 24 cm · 16 Potong',
     loyangWeight: 2,
-    customizer: 'simple'
+    customizer: 'simple',
+    substitute: 'Paket Hemat 3'
   },
   {
     id: 'paket-3',
@@ -301,7 +383,8 @@ const MENU_ITEMS = [
     tags: ['mozza'],
     meta: '2 Loyang Premium · 16 Potong',
     loyangWeight: 2,
-    customizer: 'simple'
+    customizer: 'simple',
+    substitute: 'Paket Hemat 2'
   },
 
   // Mam Salad & Pendamping (3)
@@ -319,7 +402,8 @@ const MENU_ITEMS = [
     tags: ['bestseller', 'hemat', 'segar', 'ramah-anak'],
     meta: 'Cup 300 ml – Family Box 1 L · +0 mnt antre',
     loyangWeight: 0,
-    customizer: 'salad'
+    customizer: 'salad',
+    substitute: 'Mam Salad Sayur'
   },
   {
     id: 'mam-salad-sayur',
@@ -335,7 +419,8 @@ const MENU_ITEMS = [
     tags: ['hemat', 'segar'],
     meta: 'Cup 300 ml – Family Box 1 L · Dressing Pisah',
     loyangWeight: 0,
-    customizer: 'salad'
+    customizer: 'salad',
+    substitute: 'Mam Salad Buah'
   },
   {
     id: 'macaroni-schotel',
@@ -349,7 +434,8 @@ const MENU_ITEMS = [
     tags: ['hemat', 'ramah-anak'],
     meta: 'Cup Aluminium Personal · Hangat',
     loyangWeight: 0.4,
-    customizer: 'simple'
+    customizer: 'simple',
+    substitute: 'Mam Salad Buah'
   },
 
   // Minuman & Sinom (3)
@@ -366,7 +452,8 @@ const MENU_ITEMS = [
     tags: ['bestseller', 'hemat', 'segar'],
     meta: 'Botol / Gelas Dingin · +0 mnt antre',
     loyangWeight: 0,
-    customizer: 'simple'
+    customizer: 'simple',
+    substitute: 'Teh Sosro / Teh Kotak'
   },
   {
     id: 'minum-teh',
@@ -379,7 +466,8 @@ const MENU_ITEMS = [
     tags: ['hemat', 'segar', 'ramah-anak'],
     meta: 'Dingin / Normal',
     loyangWeight: 0,
-    customizer: 'simple'
+    customizer: 'simple',
+    substitute: 'Sinom Dingin'
   },
   {
     id: 'minum-aqua',
@@ -392,7 +480,8 @@ const MENU_ITEMS = [
     tags: ['hemat', 'segar', 'ramah-anak'],
     meta: '600 ml · Dingin / Normal',
     loyangWeight: 0,
-    customizer: 'simple'
+    customizer: 'simple',
+    substitute: 'Teh Sosro / Teh Kotak'
   }
 ];
 
@@ -518,6 +607,103 @@ const DEFAULT_REVIEWS = [
   }
 ];
 
+// Local Demo Simulation Accounts (strictly non-production sandbox roles)
+const DEMO_ROLES = {
+  pelanggan: {
+    key: 'pelanggan',
+    label: 'Pelanggan (Member)',
+    shortLabel: 'Member',
+    email: 'member@bundspizza.demo',
+    pass: 'demo-member-2026',
+    desc: 'Pantau kartu stempel 5× gratis, Tiket QR aktif, menu favorit, dan riwayat pesananmu.'
+  },
+  kasir: {
+    key: 'kasir',
+    label: 'Kasir Outlet Ruko A3',
+    shortLabel: 'Kasir POS',
+    email: 'kasir@bundspizza.demo',
+    pass: 'demo-kasir-2026',
+    desc: 'Verifikasi Tiket QR pickup, input pesanan Walk-In cepat, cetak struk 80mm, dan atur stok habis.'
+  },
+  dapur: {
+    key: 'dapur',
+    label: 'Dapur (KDS Oven)',
+    shortLabel: 'Dapur KDS',
+    email: 'dapur@bundspizza.demo',
+    pass: 'demo-kds-2026',
+    desc: 'Kelola antrean oven loyang 24 cm dan majukan status pesanan pelanggan secara real-time.'
+  },
+  kurir: {
+    key: 'kurir',
+    label: 'Kurir & Tim Mobil OTR',
+    shortLabel: 'Kurir & OTR',
+    email: 'kurir@bundspizza.demo',
+    pass: 'demo-otr-2026',
+    desc: 'Pantau pengantaran area Krian–Sidoarjo dan perbarui titik & sisa adonan Mobil OTR hari ini.'
+  },
+  owner: {
+    key: 'owner',
+    label: 'Owner / Pemilik UMKM',
+    shortLabel: 'Owner UMKM',
+    email: 'owner@bundspizza.demo',
+    pass: 'demo-owner-2026',
+    desc: 'Analitik omzet, rasio cross-sell Mam Salad, tutup darurat outlet, kalkulator HPP, & ekspor CSV.'
+  }
+};
+
+const KDS_STEP_LABELS = ['Diterima', 'Antre Oven', 'Dipanggang', 'Siap Diambil!'];
+
+function createDefaultKdsTickets() {
+  const now = Date.now();
+  return [
+    {
+      ticketNo: '#BP-046',
+      customerName: 'Nadia P. (Krian)',
+      method: 'Ambil di Outlet (Ruko Mandiri A3)',
+      payment: 'QRIS',
+      paid: true,
+      slotLabel: 'Secepatnya',
+      readyClock: formatClockFromEpoch(now + 12 * 60000),
+      readyEpoch: now + 12 * 60000,
+      estimatedMins: 18,
+      step: 2,
+      total: 105800,
+      subtotal: 113800,
+      discount: 8000,
+      voucherCode: 'DUETSEGAR',
+      items: [
+        { id: 'meat-lover', name: 'Pizza Meat Lover', unitPrice: 77150, qty: 1, details: 'Extra Bite Keju' },
+        { id: 'mam-salad-buah', name: 'Mam Salad Buah Creamy Keju', unitPrice: 18000, qty: 1, details: 'Personal Cup (300 ml)' },
+        { id: 'minum-sinom', name: 'Sinom Dingin Khas Jatim', unitPrice: 10650, qty: 1, details: '' }
+      ]
+    },
+    {
+      ticketNo: '#BP-047',
+      customerName: 'Budi Santoso (Mandiri Res.)',
+      method: 'Kirim Kurir Lokal',
+      customerAddress: 'Perum Mandiri Residence Blok C4 No. 12',
+      zoneLabel: 'Mandiri Residence / Jerukgamping',
+      shippingLabel: 'Rp5.000',
+      deliveryStatus: 'Siap Antar',
+      payment: 'Transfer Bank',
+      paid: true,
+      slotLabel: 'Secepatnya',
+      readyClock: formatClockFromEpoch(now + 24 * 60000),
+      readyEpoch: now + 24 * 60000,
+      estimatedMins: 26,
+      step: 1,
+      total: 119550,
+      subtotal: 114550,
+      discount: 0,
+      voucherCode: '',
+      items: [
+        { id: 'paket-rame-rame', name: 'Pizza Paket Rame-Rame (Isi 4)', unitPrice: 77150, qty: 1, details: 'Mix 4 Rasa Keluarga' },
+        { id: 'reg-smokedbeef', name: 'Pizza Smokedbeef', unitPrice: 37400, qty: 1, details: 'Potong 8 Reguler' }
+      ]
+    }
+  ];
+}
+
 const state = {
   activeCategory: 'premium',
   activeFilter: 'all',
@@ -531,23 +717,47 @@ const state = {
   rameSlots: ['ayam-lada', 'smoked-beef', 'cheesy-lover', 'sosis-jumbo'],
   activeOtrDay: 'senin-kamis',
   otrSchedules: { ...DEFAULT_OTR_SCHEDULES },
+  otrDoughLeft: 18,
   activeReviewFilter: 'all',
   reviews: [...DEFAULT_REVIEWS],
   orders: [],
   lightboxItem: null,
 
-  // Online Ordering & Live Kitchen Queue State
+  // 3D Pizza & Extra Bite interactive state
+  p3dFlavorId: 'meat-lover',
+  p3dCrustId: 'bite-keju',
+  preferredExtraBite: 'bite-keju',
+
+  // Online Ordering, Queue & Operational Multi-Role State
   queueLoyang: 5,
-  orderDay: 'today', // 'today' | 'tomorrow'
+  emergencyClosed: false,
+  soldOutIds: [],
+  kdsTickets: [],
+  orderDay: 'today',
   selectedSlotId: 'asap',
-  slotBookings: {}, // { 'today__16:00': 1, ... }
+  slotBookings: {},
   fulfillment: 'Ambil di Outlet (Ruko Mandiri A3)',
   deliveryZone: 'jerukgamping',
   paymentMethod: 'QRIS',
-  activeTicket: null // persisted live queue ticket
+  activeTicket: null,
+
+  // Loyalty & Role Session
+  stamps: 3,
+  currentRole: null,
+  selectedLoginRole: 'dapur'
 };
 
+// Utilities
 const formatRupiah = (amount) => 'Rp' + Math.round(amount).toLocaleString('id-ID');
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
 
 function formatDurationMinutes(totalMins) {
   const mins = Math.max(1, Math.round(totalMins));
@@ -611,37 +821,71 @@ function safeStorageSet(key, val) {
   try {
     localStorage.setItem(key, JSON.stringify(val));
   } catch {
-    // Ignore storage failures
+    // Ignore private-mode / quota errors
   }
 }
 
+function saveOpsState() {
+  safeStorageSet(STORAGE_KEYS.ops, {
+    queueLoyang: state.queueLoyang,
+    emergencyClosed: state.emergencyClosed,
+    soldOutIds: state.soldOutIds,
+    otrDoughLeft: state.otrDoughLeft,
+    otrSchedules: state.otrSchedules,
+    kdsTickets: state.kdsTickets
+  });
+}
+
 function loadPersistedState() {
-  const cart = safeStorageGet('bunds_cart_v3', []);
+  const cart = safeStorageGet(STORAGE_KEYS.cart, null) ?? safeStorageGet('bunds_cart_v3', []);
   if (Array.isArray(cart)) state.cart = cart;
 
-  const favs = safeStorageGet('bunds_favs_v3', []);
+  const favs = safeStorageGet(STORAGE_KEYS.favs, null) ?? safeStorageGet('bunds_favs_v3', []);
   if (Array.isArray(favs)) state.favorites = favs;
 
-  const orders = safeStorageGet('bunds_orders_v3', []);
+  const orders = safeStorageGet(STORAGE_KEYS.orders, null) ?? safeStorageGet('bunds_orders_v3', []);
   if (Array.isArray(orders)) state.orders = orders;
 
-  const customReviews = safeStorageGet('bunds_reviews_v3', []);
+  const customReviews = safeStorageGet(STORAGE_KEYS.reviews, null) ?? safeStorageGet('bunds_reviews_v3', []);
   if (Array.isArray(customReviews) && customReviews.length) {
     state.reviews = [...customReviews, ...DEFAULT_REVIEWS];
   }
 
-  const otr = safeStorageGet('bunds_otr_v3', null);
-  if (otr && typeof otr === 'object') {
-    state.otrSchedules = { ...DEFAULT_OTR_SCHEDULES, ...otr };
-  }
-
-  const ticket = safeStorageGet('bunds_active_ticket_v3', null);
+  const ticket = safeStorageGet(STORAGE_KEYS.ticket, null) ?? safeStorageGet('bunds_active_ticket_v3', null);
   if (ticket && ticket.ticketNo) {
     state.activeTicket = ticket;
   }
+
+  const stamps = safeStorageGet(STORAGE_KEYS.stamps, 3);
+  if (typeof stamps === 'number' && stamps >= 0 && stamps <= 5) {
+    state.stamps = stamps;
+  }
+
+  const savedRole = safeStorageGet(STORAGE_KEYS.role, null);
+  if (savedRole && DEMO_ROLES[savedRole]) {
+    state.currentRole = savedRole;
+  }
+
+  const ops = safeStorageGet(STORAGE_KEYS.ops, null);
+  if (ops && typeof ops === 'object') {
+    if (typeof ops.queueLoyang === 'number') state.queueLoyang = ops.queueLoyang;
+    state.emergencyClosed = Boolean(ops.emergencyClosed);
+    if (Array.isArray(ops.soldOutIds)) state.soldOutIds = ops.soldOutIds;
+    if (typeof ops.otrDoughLeft === 'number') state.otrDoughLeft = ops.otrDoughLeft;
+    if (ops.otrSchedules && typeof ops.otrSchedules === 'object') {
+      state.otrSchedules = { ...DEFAULT_OTR_SCHEDULES, ...ops.otrSchedules };
+    }
+    if (Array.isArray(ops.kdsTickets) && ops.kdsTickets.length) {
+      state.kdsTickets = ops.kdsTickets;
+    } else {
+      state.kdsTickets = createDefaultKdsTickets();
+    }
+  } else {
+    state.kdsTickets = createDefaultKdsTickets();
+  }
 }
 
-// Accessible Toast (suppressed while any modal dialog is open)
+// Accessible Toast
 let toastTimer = null;
 let lastToastMsg = '';
 function showToast(message) {
@@ -661,7 +905,7 @@ function showToast(message) {
     if (!toast.contains(document.activeElement)) {
       toast.hidden = true;
     }
-  }, 3200);
+  }, 3400);
 }
 
 async function copyText(text) {
@@ -692,11 +936,447 @@ async function copyText(text) {
   }
 }
 
-// 1. Live WIB Store Status
+// =========================================================================
+// 1. PWA REGISTRATION, INSTALL PROMPT & NETWORK STATUS
+// =========================================================================
+let deferredInstallPrompt = null;
+
+function setupPWA() {
+  const netBadge = document.getElementById('network-status');
+  const syncNetwork = () => {
+    if (!netBadge) return;
+    netBadge.hidden = navigator.onLine !== false;
+  };
+  syncNetwork();
+  window.addEventListener('online', () => {
+    syncNetwork();
+    showToast('Koneksi kembali online — data antrean siap disinkronkan.');
+  });
+  window.addEventListener('offline', () => {
+    syncNetwork();
+    showToast('Mode Offline PWA aktif — katalog menu & Tiket QR tetap bisa dilihat.');
+  });
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {
+        // Ignore registration error in restricted preview contexts
+      });
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  const pwaDialog = document.getElementById('pwa-install-dialog');
+  document.getElementById('btn-install-pwa')?.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      try {
+        deferredInstallPrompt.prompt();
+        const result = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (result?.outcome === 'accepted') {
+          showToast('Aplikasi Bunds Pizza PWA berhasil dipasang!');
+          return;
+        }
+      } catch {
+        // Fall through to instruction modal
+      }
+    }
+    pwaDialog?.showModal();
+  });
+  document.getElementById('close-pwa-dialog')?.addEventListener('click', () => pwaDialog?.close());
+  document.getElementById('pwa-dialog-ok')?.addEventListener('click', () => pwaDialog?.close());
+}
+
+// =========================================================================
+// 2. SCROLL PROGRESS BAR, SCROLLSPY ACTIVE HIGHLIGHT & SCROLL REVEAL
+// =========================================================================
+const SUPPORTS_NATIVE_SCROLLSPY =
+  typeof CSS !== 'undefined' &&
+  typeof CSS.supports === 'function' &&
+  CSS.supports('scroll-target-group', 'auto');
+
+function setActiveNavSection(sectionId) {
+  const navLinks = document.querySelectorAll('#primary-nav .nav-link');
+  for (const link of navLinks) {
+    const isMatch = link.getAttribute('href') === `#${sectionId}`;
+    if (!SUPPORTS_NATIVE_SCROLLSPY) {
+      link.classList.toggle('target-current', isMatch);
+    } else {
+      link.classList.remove('target-current');
+    }
+    if (isMatch) {
+      link.setAttribute('aria-current', 'true');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  }
+
+  const pwaTabs = document.querySelectorAll('#pwa-bottom-nav .pwa-tab[data-pwa-target]');
+  for (const tab of pwaTabs) {
+    tab.classList.toggle('is-active', tab.dataset.pwaTarget === sectionId);
+  }
+}
+
+function setupScrollChoreographyAndSpy() {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reveals = Array.from(document.querySelectorAll('[data-reveal]'));
+
+  if (!prefersReduced && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('js-anim-ready');
+    const revObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revObserver.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+    );
+
+    for (const el of reveals) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) {
+        el.classList.add('is-visible');
+      } else {
+        revObserver.observe(el);
+      }
+    }
+  } else {
+    for (const el of reveals) el.classList.add('is-visible');
+  }
+
+  // Click feedback on primary nav & mobile bottom nav
+  const trackedIds = ['beranda', 'pesan-online', 'extra-bite', 'menu', 'paket-builder', 'kalkulator', 'lokasi'];
+  const trackedSections = trackedIds
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  for (const link of document.querySelectorAll('#primary-nav .nav-link, #pwa-bottom-nav a[data-pwa-target]')) {
+    link.addEventListener('click', () => {
+      const targetId = (link.getAttribute('href') || '').replace('#', '');
+      if (targetId) setActiveNavSection(targetId);
+    });
+  }
+
+  // Scroll progress bar + reliable ScrollSpy sync across all browsers
+  const progressBar = document.getElementById('scroll-progress-bar');
+  let ticking = false;
+
+  const onScrollFrame = () => {
+    ticking = false;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+    if (progressBar) progressBar.style.width = `${pct.toFixed(1)}%`;
+
+    const offsetY = window.scrollY + 150;
+    let activeId = 'beranda';
+    for (const sec of trackedSections) {
+      if (sec.offsetTop <= offsetY) {
+        activeId = sec.id;
+      }
+    }
+    setActiveNavSection(activeId);
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(onScrollFrame);
+      }
+    },
+    { passive: true }
+  );
+  onScrollFrame();
+}
+
+// =========================================================================
+// 3. INTERACTIVE 360° 3D PIZZA CONTROLLER
+// =========================================================================
+const p3dController = {
+  rx: 42,
+  rz: -16,
+  isDragging: false,
+  paused: false,
+  pointerId: null,
+  lastX: 0,
+  lastY: 0,
+  rafId: null
+};
+
+function update3DPizzaAppearance() {
+  const flavor = MENU_ITEMS.find((m) => m.id === state.p3dFlavorId) || MENU_ITEMS[0];
+  const crust = EXTRA_BITES.find((b) => b.id === state.p3dCrustId) || EXTRA_BITES[3];
+
+  const imgEl = document.getElementById('p3d-texture-img');
+  const ringEl = document.getElementById('p3d-crust-ring');
+  const labelEl = document.getElementById('p3d-active-label');
+  const priceEl = document.getElementById('p3d-price-float');
+
+  if (imgEl && imgEl.getAttribute('src') !== flavor.img) {
+    imgEl.src = flavor.img;
+    imgEl.alt = `Tampilan 3D ${flavor.name} dengan ${crust.label}`;
+  }
+  if (ringEl) {
+    ringEl.className = `p3d-layer p3d-crust-ring ${crust.ringClass}`;
+  }
+  if (labelEl) {
+    labelEl.textContent = `${flavor.name} · ${crust.shortName}`;
+  }
+  if (priceEl) {
+    priceEl.textContent = formatRupiah(flavor.price + crust.price);
+  }
+
+  for (const btn of document.querySelectorAll('[data-p3d-flavor]')) {
+    const active = btn.dataset.p3dFlavor === state.p3dFlavorId;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  for (const btn of document.querySelectorAll('[data-p3d-crust]')) {
+    const active = btn.dataset.p3dCrust === state.p3dCrustId;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+}
+
+function apply3DPizzaTransform() {
+  const rig = document.getElementById('pizza3d-rig');
+  const spec = document.getElementById('p3d-specular');
+  const shadow = document.getElementById('pizza3d-shadow');
+  if (!rig) return;
+
+  const scrollBonus = Math.min(40, window.scrollY * 0.045);
+  rig.style.setProperty('--rx', `${p3dController.rx.toFixed(1)}deg`);
+  rig.style.setProperty('--rz', `${(p3dController.rz + scrollBonus).toFixed(1)}deg`);
+
+  if (spec) {
+    const sx = 50 + Math.sin((p3dController.rz * Math.PI) / 180) * 26;
+    const sy = 50 - ((p3dController.rx - 18) / 44) * 28;
+    spec.style.setProperty('--sx', `${sx.toFixed(1)}%`);
+    spec.style.setProperty('--sy', `${sy.toFixed(1)}%`);
+  }
+  if (shadow) {
+    const scale = 1.02 + (p3dController.rx - 30) * 0.0025;
+    shadow.style.transform = `translateY(58px) rotateX(68deg) scale(${scale.toFixed(3)})`;
+  }
+}
+
+function setup3DPizzaStage() {
+  const stage = document.getElementById('pizza3d-stage');
+  const toggleBtn = document.getElementById('p3d-toggle-spin');
+  const resetBtn = document.getElementById('p3d-reset-view');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (prefersReduced) {
+    p3dController.paused = true;
+    if (toggleBtn) toggleBtn.textContent = 'Putar';
+  }
+
+  update3DPizzaAppearance();
+  apply3DPizzaTransform();
+
+  if (stage) {
+    stage.addEventListener('pointerdown', (e) => {
+      p3dController.isDragging = true;
+      p3dController.pointerId = e.pointerId;
+      p3dController.lastX = e.clientX;
+      p3dController.lastY = e.clientY;
+      stage.classList.add('is-dragging');
+      stage.setPointerCapture?.(e.pointerId);
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!p3dController.isDragging || e.pointerId !== p3dController.pointerId) return;
+      const dx = e.clientX - p3dController.lastX;
+      const dy = e.clientY - p3dController.lastY;
+      p3dController.lastX = e.clientX;
+      p3dController.lastY = e.clientY;
+
+      p3dController.rz = (p3dController.rz + dx * 0.65) % 360;
+      p3dController.rx = Math.min(62, Math.max(18, p3dController.rx - dy * 0.35));
+      apply3DPizzaTransform();
+    });
+
+    const endDrag = (e) => {
+      if (!p3dController.isDragging) return;
+      p3dController.isDragging = false;
+      stage.classList.remove('is-dragging');
+      if (e.pointerId != null) stage.releasePointerCapture?.(e.pointerId);
+    };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        p3dController.rz = (p3dController.rz + 18) % 360;
+        apply3DPizzaTransform();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        p3dController.rz = (p3dController.rz - 18) % 360;
+        apply3DPizzaTransform();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        p3dController.rx = Math.min(62, p3dController.rx + 5);
+        apply3DPizzaTransform();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        p3dController.rx = Math.max(18, p3dController.rx - 5);
+        apply3DPizzaTransform();
+      }
+    });
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    p3dController.paused = !p3dController.paused;
+    toggleBtn.textContent = p3dController.paused ? 'Putar' : 'Jeda';
+    toggleBtn.setAttribute('aria-label', p3dController.paused ? 'Mulai putaran otomatis 3D Pizza' : 'Jeda putaran otomatis 3D Pizza');
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    p3dController.rx = 42;
+    p3dController.rz = -16;
+    apply3DPizzaTransform();
+  });
+
+  for (const btn of document.querySelectorAll('[data-p3d-flavor]')) {
+    btn.addEventListener('click', () => {
+      state.p3dFlavorId = btn.dataset.p3dFlavor;
+      update3DPizzaAppearance();
+    });
+  }
+
+  for (const btn of document.querySelectorAll('[data-p3d-crust]')) {
+    btn.addEventListener('click', () => {
+      state.p3dCrustId = btn.dataset.p3dCrust;
+      state.preferredExtraBite = btn.dataset.p3dCrust;
+      update3DPizzaAppearance();
+      renderExtraBiteShowcase();
+    });
+  }
+
+  document.getElementById('p3d-order-current')?.addEventListener('click', () => {
+    const flavor = MENU_ITEMS.find((m) => m.id === state.p3dFlavorId) || MENU_ITEMS[0];
+    if (state.soldOutIds.includes(flavor.id)) {
+      showToast(`${flavor.name} sedang habis hari ini — pilih rasa lain di 3D Pizza.`);
+      return;
+    }
+    state.preferredExtraBite = state.p3dCrustId;
+    openCustomizer(flavor, state.p3dCrustId);
+  });
+
+  const animateLoop = () => {
+    if (!p3dController.paused && !p3dController.isDragging && !document.hidden) {
+      p3dController.rz = (p3dController.rz + 0.16) % 360;
+      apply3DPizzaTransform();
+    }
+    p3dController.rafId = requestAnimationFrame(animateLoop);
+  };
+  if (!prefersReduced) {
+    p3dController.rafId = requestAnimationFrame(animateLoop);
+  }
+}
+
+// =========================================================================
+// 4. EXTRA BITE 4 REAL PHOTO SHOWCASE + INTERACTIVE INSPECTOR
+// =========================================================================
+function renderExtraBiteShowcase() {
+  const grid = document.getElementById('extrabite-cards-grid');
+  if (!grid) return;
+
+  grid.innerHTML = '';
+  for (const bite of EXTRA_BITES) {
+    const isSelected = state.preferredExtraBite === bite.id;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'extrabite-card';
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(isSelected));
+    btn.dataset.ebId = bite.id;
+
+    const priceLabel = bite.price > 0 ? `+${formatRupiah(bite.price)}` : 'Gratis';
+    btn.innerHTML = `
+      <div class="eb-img-wrap">
+        <img src="${bite.img}" alt="Foto asli ${bite.label} Bunds Pizza" width="400" height="300" loading="lazy">
+        <span class="eb-badge ${bite.badgeHot ? 'is-hot' : ''}">${bite.badge}</span>
+        <span class="eb-price ${bite.price === 0 ? 'is-free' : ''}">${priceLabel}</span>
+      </div>
+      <div class="eb-body">
+        <h3>${bite.shortName}</h3>
+        <p>${bite.desc}</p>
+        <div class="eb-meters">
+          <div class="eb-meter-row">
+            <span>Tingkat Gurih</span>
+            <div class="eb-track"><div class="eb-fill" style="width:${bite.savoryPct}%"></div></div>
+          </div>
+          <div class="eb-meter-row">
+            <span>Lumer / Isi</span>
+            <div class="eb-track"><div class="eb-fill" style="width:${bite.meltPct}%"></div></div>
+          </div>
+        </div>
+      </div>
+    `;
+    btn.addEventListener('click', () => {
+      state.preferredExtraBite = bite.id;
+      state.p3dCrustId = bite.id;
+      renderExtraBiteShowcase();
+      update3DPizzaAppearance();
+    });
+    grid.appendChild(btn);
+  }
+
+  const active = EXTRA_BITES.find((b) => b.id === state.preferredExtraBite) || EXTRA_BITES[3];
+  const inspImg = document.getElementById('eb-insp-img');
+  const inspTitle = document.getElementById('eb-insp-title');
+  const inspTip = document.getElementById('eb-insp-tip');
+
+  if (inspImg) {
+    inspImg.src = active.img;
+    inspImg.alt = `Foto dekat ${active.label}`;
+  }
+  if (inspTitle) {
+    const costTxt = active.price > 0 ? `+${formatRupiah(active.price)}` : 'Gratis';
+    const timeTxt = active.extraMins > 0 ? `Estimasi Oven +${active.extraMins} Menit` : 'Tanpa Tambahan Waktu Oven';
+    inspTitle.textContent = `Dipilih: ${active.shortName} (${costTxt} · ${timeTxt})`;
+  }
+  if (inspTip) {
+    inspTip.textContent = active.tip;
+  }
+}
+
+// =========================================================================
+// 5. LIVE WIB STORE STATUS & EMERGENCY OVERRIDE
+// =========================================================================
 function updateStoreStatus() {
   const pill = document.getElementById('store-status');
+  const banner = document.getElementById('emergency-closed-banner');
+  const submitBtn = document.getElementById('lock-queue-submit-btn');
+
+  if (banner) banner.hidden = !state.emergencyClosed;
+
   if (!pill) return;
   const label = pill.querySelector('.status-label');
+
+  if (state.emergencyClosed) {
+    pill.classList.remove('is-open');
+    label.textContent = 'Istirahat Sementara (PO Besok)';
+    if (submitBtn && state.orderDay === 'today') {
+      submitBtn.textContent = 'Outlet Istirahat · Pilih Besok (PO)';
+    }
+    return;
+  }
+
+  if (submitBtn) {
+    submitBtn.textContent = 'Kunci Antrean & Pesan Online';
+  }
+
   const { totalMins } = getJakartaNowParts();
   const openMins = 12 * 60;
   const closeMins = 19 * 60;
@@ -714,11 +1394,11 @@ function updateStoreStatus() {
 }
 
 // =========================================================================
-// NEW MODULE: Live Kitchen Queue, Dynamic ETA, Time-Slot Picker & QR Ticket
+// 6. LIVE KITCHEN QUEUE, DYNAMIC ETA, TIME-SLOT PICKER & QR TICKET
 // =========================================================================
 function calculateDynamicETA() {
   const queueBatches = state.queueLoyang > 0 ? Math.ceil(state.queueLoyang / OVEN_BATCH_CAPACITY) : 0;
-  const queueWaitMins = queueBatches * 8; // 8 min offset per batch ahead (5 loyang => 2 batches => 16m + 9m = ~25m)
+  const queueWaitMins = queueBatches * 8;
 
   let userLoyang = 0;
   let extraBiteCount = 0;
@@ -726,7 +1406,7 @@ function calculateDynamicETA() {
 
   for (const item of state.cart) {
     const def = MENU_ITEMS.find((m) => m.id === item.id);
-    const weight = def ? def.loyangWeight : 1;
+    const weight = def ? def.loyangWeight : 0;
     if (weight > 0) {
       hasOnlyChiller = false;
       userLoyang += weight * item.qty;
@@ -740,7 +1420,6 @@ function calculateDynamicETA() {
   let breakdown = '';
 
   if (state.cart.length === 0) {
-    // Baseline preview for 1 regular/premium pizza so user immediately sees realistic wait time
     userPrepMins = 9;
     breakdown = `Antrean ${state.queueLoyang} loyang (±${queueWaitMins} mnt) + standar 1 pizza (±${userPrepMins} mnt). Mam Salad & Sinom ready chiller (+0 mnt).`;
   } else if (hasOnlyChiller) {
@@ -791,10 +1470,10 @@ function getSlotStatusList() {
       id: 'asap',
       label: `Secepatnya (~${eta.readyClock} WIB)`,
       shortLabel: `Secepatnya (~${eta.readyClock} WIB)`,
-      statusText: `±${eta.totalMins} mnt`,
-      statusClass: 'is-asap',
-      remaining: 99,
-      disabled: false
+      statusText: state.emergencyClosed ? 'Dijeda' : `±${eta.totalMins} mnt`,
+      statusClass: state.emergencyClosed ? 'is-full' : 'is-asap',
+      remaining: state.emergencyClosed ? 0 : 99,
+      disabled: state.emergencyClosed
     });
   }
 
@@ -820,7 +1499,11 @@ function getSlotStatusList() {
     let statusClass = 'is-ok';
     let disabled = false;
 
-    if (isPastToday) {
+    if (state.emergencyClosed && state.orderDay === 'today') {
+      statusText = 'Dijeda';
+      statusClass = 'is-full';
+      disabled = true;
+    } else if (isPastToday) {
       statusText = 'Lewat';
       statusClass = 'is-full';
       disabled = true;
@@ -868,8 +1551,8 @@ function renderQueueAndSlots() {
   }
 
   if (loadBadge) {
-    loadBadge.textContent = loadLabel;
-    loadBadge.className = `load-badge ${loadClass}`.trim();
+    loadBadge.textContent = state.emergencyClosed ? 'Mode Istirahat' : loadLabel;
+    loadBadge.className = `load-badge ${state.emergencyClosed ? 'is-ramai' : loadClass}`.trim();
   }
   if (progressEl) {
     progressEl.value = Math.min(12, state.queueLoyang);
@@ -890,10 +1573,11 @@ function renderQueueAndSlots() {
     breakdownEl.textContent = eta.breakdown;
   }
   if (heroQueueEl) {
-    heroQueueEl.innerHTML = `Antrean dapur saat ini: <strong>${state.queueLoyang} loyang (${loadLabel.split(' · ')[0]})</strong> · Perkiraan jadi <strong>±${eta.kitchenMins} menit</strong>`;
+    heroQueueEl.innerHTML = state.emergencyClosed
+      ? 'Outlet sedang <strong>Mode Istirahat (diatur Owner)</strong> · Pre-Order <strong>Besok tetap aktif</strong>'
+      : `Antrean oven saat ini: <strong>${state.queueLoyang} loyang (${loadLabel.split(' · ')[0]})</strong> · Perkiraan jadi <strong>±${eta.kitchenMins} menit</strong>`;
   }
 
-  // Render Time-Slot Picker
   const slots = getSlotStatusList();
   const validSelected = slots.find((s) => s.id === state.selectedSlotId && !s.disabled);
   if (!validSelected) {
@@ -910,7 +1594,7 @@ function renderQueueAndSlots() {
       btn.type = 'button';
       btn.className = 'slot-option';
       btn.setAttribute('role', 'radio');
-      btn.setAttribute('aria-checked', String(slot.id === state.selectedSlotId));
+      btn.setAttribute('aria-checked', String(slot.id === state.selectedSlotId && !slot.disabled));
       btn.disabled = slot.disabled;
       btn.dataset.slotId = slot.id;
       btn.innerHTML = `
@@ -927,17 +1611,28 @@ function renderQueueAndSlots() {
     }
   }
 
-  const chosen = slots.find((s) => s.id === state.selectedSlotId);
-  if (noteEl && chosen) {
-    noteEl.textContent = chosen.id === 'asap'
-      ? `Slot terpilih: ${chosen.shortLabel} — diproses segera setelah antrean dikunci.`
-      : `Slot terjadwal terpilih: ${chosen.shortLabel} (${chosen.statusText}) — pizza baru dipanggang mendekati jam pilihanmu agar tetap hangat!`;
+  const chosen = slots.find((s) => s.id === state.selectedSlotId && !s.disabled);
+  if (noteEl) {
+    if (!chosen) {
+      noteEl.textContent = 'Slot hari ini sedang dijeda oleh Owner — silakan klik "Besok (PO)" untuk menjadwalkan pesanan.';
+    } else if (chosen.id === 'asap') {
+      noteEl.textContent = `Slot terpilih: ${chosen.shortLabel} — diproses segera setelah antrean dikunci.`;
+    } else {
+      noteEl.textContent = `Slot terjadwal terpilih: ${chosen.shortLabel} (${chosen.statusText}) — pizza baru dipanggang mendekati jam pilihanmu agar tetap hangat!`;
+    }
   }
 
+  // Sync sim buttons highlight
+  for (const b of document.querySelectorAll('[data-sim-load]')) {
+    const active = Number(b.dataset.simLoad) === state.queueLoyang;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-pressed', String(active));
+  }
+
+  updateStoreStatus();
   return { eta, chosenSlot: chosen || slots[0] };
 }
 
-// Deterministic 21x21 SVG QR Code Generator (visual high-contrast pickup ticket QR)
 function generateTicketQrSvg(seedText) {
   const size = 21;
   const cells = Array.from({ length: size }, () => Array(size).fill(false));
@@ -955,13 +1650,11 @@ function generateTicketQrSvg(seedText) {
   drawFinder(0, size - 7);
   drawFinder(size - 7, 0);
 
-  // Timing patterns
   for (let i = 8; i < size - 8; i++) {
     cells[6][i] = i % 2 === 0;
     cells[i][6] = i % 2 === 0;
   }
 
-  // Deterministic pseudo-random fill seeded by ticket text
   let hash = 2166136261;
   for (let i = 0; i < seedText.length; i++) {
     hash ^= seedText.charCodeAt(i);
@@ -993,7 +1686,7 @@ function generateTicketQrSvg(seedText) {
     }
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size + 2} ${size + 2}" width="136" height="136" shape-rendering="crispEdges" role="img" aria-label="Kode QR Tiket ${seedText}"><rect width="${size + 2}" height="${size + 2}" fill="#FFFFFF"/>${rects.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size + 2} ${size + 2}" width="136" height="136" shape-rendering="crispEdges" role="img" aria-label="Kode QR Tiket ${escapeHtml(seedText)}"><rect width="${size + 2}" height="${size + 2}" fill="#FFFFFF"/>${rects.join('')}</svg>`;
 }
 
 let countdownInterval = null;
@@ -1026,7 +1719,6 @@ function renderActiveTicketUI() {
       : `${ticket.ticketNo} · ${mm}:${ss}`;
   }
 
-  // Update ticket modal contents
   const titleEl = document.getElementById('ticket-title');
   const subEl = document.getElementById('ticket-subline');
   const cdEl = document.getElementById('ticket-countdown');
@@ -1094,7 +1786,114 @@ function startTicketCountdownLoop() {
   }, 1000);
 }
 
-// 2. Menu Catalog Rendering, Filter & Favorites
+// Thermal 80mm Printable Receipt
+function printThermalReceipt(ticket) {
+  const area = document.getElementById('print-receipt-area');
+  if (!area || !ticket) return;
+
+  const lines = ticket.items.map((item) => {
+    const det = item.details ? `<br><small>&nbsp;&nbsp;(${escapeHtml(item.details)})</small>` : '';
+    return `
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span>${item.qty}x ${escapeHtml(item.name)}${det}</span>
+        <span>${formatRupiah(item.unitPrice * item.qty)}</span>
+      </div>
+    `;
+  }).join('');
+
+  area.innerHTML = `
+    <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:8px;margin-bottom:8px;">
+      <strong style="font-size:15px;">BUNDS PIZZA &amp; MAM SALAD</strong><br>
+      Ruko Mandiri Residence No. 5 Blok A3<br>
+      Jerukgamping, Krian, Sidoarjo<br>
+      WA: +62 895-1653-1413
+    </div>
+    <div style="margin-bottom:8px;border-bottom:1px dashed #000;padding-bottom:6px;">
+      <div><strong>Tiket:</strong> ${escapeHtml(ticket.ticketNo)} (${escapeHtml(KDS_STEP_LABELS[ticket.step] || 'Aktif')})</div>
+      <div><strong>Pemesan:</strong> ${escapeHtml(ticket.customerName)}</div>
+      <div><strong>Slot:</strong> ${escapeHtml(ticket.slotLabel)} (Siap ~${escapeHtml(ticket.readyClock)} WIB)</div>
+      <div><strong>Metode:</strong> ${escapeHtml(ticket.method)}</div>
+      <div><strong>Bayar:</strong> ${escapeHtml(ticket.payment)}</div>
+    </div>
+    <div style="border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
+      ${lines}
+    </div>
+    <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>${formatRupiah(ticket.subtotal || ticket.total)}</span></div>
+    ${ticket.discount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Voucher (${escapeHtml(ticket.voucherCode)})</span><span>-${formatRupiah(ticket.discount)}</span></div>` : ''}
+    ${ticket.shippingLabel ? `<div style="display:flex;justify-content:space-between;"><span>Ongkir</span><span>${escapeHtml(ticket.shippingLabel)}</span></div>` : ''}
+    <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:14px;margin-top:4px;border-top:1px solid #000;padding-top:4px;">
+      <span>TOTAL</span><span>${formatRupiah(ticket.total)}</span>
+    </div>
+    <div style="text-align:center;margin-top:10px;border-top:1px dashed #000;padding-top:8px;">
+      Terima kasih telah memesan via Web PWA!<br>
+      Tunjukkan struk/QR ini di kasir tanpa antre.
+    </div>
+  `;
+
+  window.print();
+}
+
+// =========================================================================
+// 7. LOYALTY 5-STAMP CARD
+// =========================================================================
+function renderLoyaltyUI() {
+  const row = document.getElementById('main-stamps-row');
+  const desc = document.getElementById('loyalty-status-desc');
+  const claimBtn = document.getElementById('claim-loyalty-reward-btn');
+  const pillarLabel = document.getElementById('pillar-stamp-label');
+
+  if (row) {
+    row.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const slot = document.createElement('div');
+      const filled = i <= state.stamps;
+      slot.className = `stamp-slot ${filled ? 'is-filled' : ''}`;
+      slot.setAttribute('aria-label', filled ? `Stempel ${i} terisi` : `Stempel ${i} belum terisi`);
+      slot.textContent = filled ? '🍕' : String(i);
+      row.appendChild(slot);
+    }
+  }
+
+  const remaining = Math.max(0, 5 - state.stamps);
+  if (desc) {
+    desc.innerHTML = remaining === 0
+      ? '🎉 Selamat! <strong>5 dari 5 stempel penuh</strong> — klik tombol di samping untuk klaim Mam Salad Cup / Sinom gratis!'
+      : `Kamu sudah mengumpulkan <strong>${state.stamps} dari 5 stempel</strong>. ${remaining} pesanan online lagi untuk membuka hadiah gratis!`;
+  }
+  if (claimBtn) {
+    claimBtn.disabled = remaining > 0;
+    claimBtn.textContent = remaining === 0
+      ? '🎁 Klaim Mam Salad Cup GRATIS Sekarang!'
+      : `Klaim Hadiah (Butuh ${remaining} Stempel Lagi)`;
+  }
+  if (pillarLabel) {
+    pillarLabel.textContent = remaining === 0
+      ? '5/5 Penuh — Siap Klaim Gratis!'
+      : `${state.stamps}/5 stempel · Gratis Salad/Sinom`;
+  }
+}
+
+function claimLoyaltyReward() {
+  if (state.stamps < 5) return;
+  state.stamps = 0;
+  safeStorageSet(STORAGE_KEYS.stamps, state.stamps);
+  addToCart({
+    id: 'mam-salad-buah',
+    name: '🎁 BONUS Mam Salad Buah Cup (Hadiah 5 Stempel)',
+    unitPrice: 0,
+    qty: 1,
+    details: 'Gratis Member Loyalty 5× Stempel'
+  });
+  renderLoyaltyUI();
+  if (document.getElementById('workspace-dialog')?.open) {
+    renderWorkspaceContent();
+  }
+  showToast('Hadiah Mam Salad Buah GRATIS masuk ke keranjang!');
+}
+
+// =========================================================================
+// 8. MENU CATALOG RENDERING, FILTER, FAVORITES & REAL-TIME STOCK SYNC
+// =========================================================================
 function updateFavCountUI() {
   const el = document.getElementById('fav-filter-count');
   if (el) el.textContent = String(state.favorites.length);
@@ -1109,7 +1908,7 @@ function toggleFavorite(itemId) {
     state.favorites.splice(idx, 1);
     showToast('Menu dihapus dari Favoritku');
   }
-  safeStorageSet('bunds_favs_v3', state.favorites);
+  safeStorageSet(STORAGE_KEYS.favs, state.favorites);
   updateFavCountUI();
   renderMenu();
 }
@@ -1167,25 +1966,31 @@ function renderMenu() {
   const frag = document.createDocumentFragment();
   for (const item of list) {
     const isFav = state.favorites.includes(item.id);
+    const isSoldOut = state.soldOutIds.includes(item.id);
     const wrap = document.createElement('div');
     wrap.className = 'menu-card-wrap';
 
     const card = document.createElement('article');
-    card.className = 'menu-card';
+    card.className = `menu-card ${isSoldOut ? 'is-sold-out' : ''}`.trim();
 
     const badgeMarkup = item.badge
       ? `<span class="menu-badge ${item.badgeType === 'fresh' ? 'menu-badge-fresh' : ''}">${item.badge}</span>`
+      : '';
+    const soldOutMarkup = isSoldOut
+      ? `<span class="sold-out-ribbon">Habis Hari Ini · Coba ${item.substitute || 'Varian Lain'}</span>`
       : '';
     const priceNote = item.priceNote ? `<span class="menu-price-note">${item.priceNote}</span>` : '';
 
     let ctaLabel = '+ Tambah';
     if (item.customizer === 'pizza' || item.customizer === 'salad') ctaLabel = 'Atur & Tambah';
     if (item.customizer === 'builder') ctaLabel = 'Rakit 4 Rasa';
+    if (isSoldOut) ctaLabel = 'Habis';
 
     card.innerHTML = `
       <div class="menu-card-media">
         <img src="${item.img}" alt="${item.name}" width="400" height="300" loading="lazy">
         ${badgeMarkup}
+        ${soldOutMarkup}
         <button type="button" class="btn-fav" data-fav-id="${item.id}" aria-pressed="${isFav}" aria-label="${isFav ? 'Hapus dari favorit' : 'Simpan ke favorit'}: ${item.name}">${isFav ? '♥' : '♡'}</button>
       </div>
       <div class="menu-card-body">
@@ -1198,7 +2003,7 @@ function renderMenu() {
         </div>
         <div class="menu-card-footer">
           <div class="menu-price">${priceNote}${formatRupiah(item.price)}</div>
-          <button type="button" class="btn-card-add" data-item-id="${item.id}">${ctaLabel}</button>
+          <button type="button" class="btn-card-add" data-item-id="${item.id}" ${isSoldOut ? 'disabled' : ''}>${ctaLabel}</button>
         </div>
       </div>
     `;
@@ -1241,7 +2046,9 @@ function syncFilterButtons() {
   }
 }
 
-// 3. Paket Rame-Rame 4-Slot Builder
+// =========================================================================
+// 9. PAKET RAME-RAME 4-SLOT BUILDER & CUSTOMIZER MODAL
+// =========================================================================
 function renderRameRameBuilder() {
   const previewGrid = document.getElementById('box-preview-grid');
   const selectList = document.getElementById('slot-select-list');
@@ -1285,13 +2092,14 @@ function renderRameRameBuilder() {
   });
 }
 
-// 4. Customizer Modal
-function openCustomizer(item) {
+function openCustomizer(item, preselectCrustId = null) {
   const dialog = document.getElementById('customizer-dialog');
   if (!dialog) return;
 
   state.activeModalItem = item;
   state.modalQty = 1;
+
+  const chosenCrust = preselectCrustId || state.preferredExtraBite || 'none';
 
   document.getElementById('customizer-title').textContent = item.name;
   document.getElementById('customizer-desc').textContent = item.desc;
@@ -1323,10 +2131,10 @@ function openCustomizer(item) {
     ).join('');
 
     document.getElementById('crust-options').innerHTML = EXTRA_BITES.map(
-      (opt, idx) => `
+      (opt) => `
         <label class="option-row">
           <span class="option-left">
-            <input type="radio" name="crust" value="${opt.id}" ${idx === 0 ? 'checked' : ''}>
+            <input type="radio" name="crust" value="${opt.id}" ${opt.id === chosenCrust ? 'checked' : ''}>
             <span>${opt.label}</span>
           </span>
           <span class="option-price">${opt.price > 0 ? '+' + formatRupiah(opt.price) : 'Gratis'}</span>
@@ -1466,7 +2274,9 @@ function updateCustomizerPrice() {
   if (btn) btn.textContent = `Tambah ke Keranjang · ${formatRupiah(total)}`;
 }
 
-// 5. Cart, Vouchers, Local Shipping, Online Panel Sync & Cross-Sell
+// =========================================================================
+// 10. CART, VOUCHERS, LOCAL DELIVERY, ONLINE PANEL SYNC & TICKET CREATION
+// =========================================================================
 function inferItemGroup(id) {
   const found = MENU_ITEMS.find((m) => m.id === id);
   if (!found) return 'pizza';
@@ -1476,7 +2286,7 @@ function inferItemGroup(id) {
 }
 
 function addToCart({ id, name, unitPrice, qty = 1, details = '' }) {
-  const key = `${id}__${details}`;
+  const key = `${id}__${unitPrice}__${details}`;
   const group = inferItemGroup(id);
   const def = MENU_ITEMS.find((m) => m.id === id);
   const img = def ? def.img : 'assets/pizza-meat-lover.jpg';
@@ -1486,7 +2296,7 @@ function addToCart({ id, name, unitPrice, qty = 1, details = '' }) {
   } else {
     state.cart.push({ key, id, group, img, name, unitPrice, qty, details });
   }
-  safeStorageSet('bunds_cart_v3', state.cart);
+  safeStorageSet(STORAGE_KEYS.cart, state.cart);
   renderQueueAndSlots();
   syncCartUI();
 }
@@ -1496,7 +2306,7 @@ function updateCartQty(key, delta) {
   if (idx === -1) return;
   state.cart[idx].qty += delta;
   if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-  safeStorageSet('bunds_cart_v3', state.cart);
+  safeStorageSet(STORAGE_KEYS.cart, state.cart);
   renderQueueAndSlots();
   syncCartUI();
 }
@@ -1583,17 +2393,17 @@ function renderCartUpsell() {
   const hasSalad = state.cart.some((c) => c.group === 'salad');
   const hasDrink = state.cart.some((c) => c.group === 'minuman');
 
-  if (hasPizza && !hasSalad) {
+  if (hasPizza && !hasSalad && !state.soldOutIds.includes('mam-salad-buah')) {
     box.hidden = false;
     titleEl.textContent = 'Tambah Mam Salad Buah Cup 300 ml (Rp18.000)';
     descEl.textContent = 'Ready chiller (+0 mnt antre) — sekaligus aktifkan voucher DUETSEGAR hemat Rp8.000!';
     btnEl.dataset.upsellId = 'mam-salad-buah';
-  } else if (!hasPizza && hasSalad) {
+  } else if (!hasPizza && hasSalad && !state.soldOutIds.includes('reg-original')) {
     box.hidden = false;
     titleEl.textContent = 'Tambah Pizza Original 24 cm (Rp30.600)';
     descEl.textContent = 'Lengkapi salad dinginmu dengan pizza hangat dan aktifkan voucher DUETSEGAR!';
     btnEl.dataset.upsellId = 'reg-original';
-  } else if ((hasPizza || hasSalad) && !hasDrink) {
+  } else if ((hasPizza || hasSalad) && !hasDrink && !state.soldOutIds.includes('minum-sinom')) {
     box.hidden = false;
     titleEl.textContent = 'Lengkapi dengan Sinom Dingin Khas Jatim (Rp10.650)';
     descEl.textContent = 'Ready chiller (+0 mnt antre), segar asam-manis buatan rumahan.';
@@ -1627,9 +2437,9 @@ function syncOnlineSummaryPanel(summary) {
     const card = document.createElement('div');
     card.className = 'online-thumb-card';
     card.innerHTML = `
-      <img src="${imgSrc}" alt="${item.name}" width="120" height="90">
+      <img src="${imgSrc}" alt="${escapeHtml(item.name)}" width="120" height="90">
       <div class="online-thumb-cap">
-        <strong>${item.name}</strong>
+        <strong>${escapeHtml(item.name)}</strong>
         <span>${item.qty}× · ${formatRupiah(item.unitPrice * item.qty)}</span>
       </div>
     `;
@@ -1732,7 +2542,7 @@ function syncCartUI() {
     right.className = 'cart-row-right';
     const price = document.createElement('span');
     price.className = 'cart-row-price';
-    price.textContent = formatRupiah(item.unitPrice * item.qty);
+    price.textContent = item.unitPrice === 0 ? 'GRATIS' : formatRupiah(item.unitPrice * item.qty);
 
     const qtyBox = document.createElement('div');
     qtyBox.className = 'cart-mini-qty';
@@ -1765,7 +2575,6 @@ function syncFulfillmentControls(newFulfillment) {
   state.fulfillment = newFulfillment;
   const isDelivery = newFulfillment.includes('Kurir');
 
-  // Sync Online Panel controls
   for (const r of document.querySelectorAll('input[name="onlineFulfillment"]')) {
     r.checked = r.value === newFulfillment || (isDelivery && r.value.includes('Kurir')) || (!isDelivery && r.value.includes('Outlet'));
   }
@@ -1773,7 +2582,6 @@ function syncFulfillmentControls(newFulfillment) {
   document.getElementById('online-address-wrap').hidden = !isDelivery;
   document.getElementById('online-customer-address').required = isDelivery;
 
-  // Sync Cart Modal controls
   for (const r of document.querySelectorAll('input[name="fulfillment"]')) {
     if (r.value === newFulfillment) r.checked = true;
   }
@@ -1795,7 +2603,6 @@ function syncZoneControls(zoneKey) {
   syncCartUI();
 }
 
-// Create & Lock Digital Queue Ticket from either Inline Online Form or Cart Checkout Modal
 function createDigitalQueueOrder({ customerName, customerAddress, customTimeNote, payment }) {
   const summary = getCartSummary();
   const ticketSeq = 48 + state.orders.length;
@@ -1804,7 +2611,6 @@ function createDigitalQueueOrder({ customerName, customerAddress, customTimeNote
   const chosenSlot = summary.chosenSlot;
   const slotLabel = customTimeNote || (chosenSlot ? chosenSlot.shortLabel : `Secepatnya (~${summary.eta.readyClock} WIB)`);
 
-  // Reserve slot capacity & increment kitchen queue
   if (chosenSlot && chosenSlot.id !== 'asap') {
     const key = `${state.orderDay}__${chosenSlot.id}`;
     state.slotBookings[key] = (state.slotBookings[key] || 0) + 1;
@@ -1820,11 +2626,13 @@ function createDigitalQueueOrder({ customerName, customerAddress, customTimeNote
     customerAddress: summary.isDelivery ? customerAddress : '',
     method: summary.fulfillment,
     payment,
+    paid: payment === 'QRIS',
+    deliveryStatus: summary.isDelivery ? 'Siap Antar' : '',
     slotLabel,
     readyClock: chosenSlot && chosenSlot.id !== 'asap' ? chosenSlot.id : summary.eta.readyClock,
     readyEpoch: Date.now() + summary.eta.totalMins * 60 * 1000,
     estimatedMins: summary.eta.totalMins,
-    step: 1, // Starts at "2. Antre Oven" once locked so user sees active queue progress immediately
+    step: 1,
     subtotal: summary.subtotal,
     discount: summary.discount,
     voucherCode: summary.discount > 0 ? summary.voucherRes.code : '',
@@ -1835,7 +2643,16 @@ function createDigitalQueueOrder({ customerName, customerAddress, customTimeNote
   };
 
   state.activeTicket = ticket;
-  safeStorageSet('bunds_active_ticket_v3', ticket);
+  safeStorageSet(STORAGE_KEYS.ticket, ticket);
+
+  // Sync into KDS live queue!
+  state.kdsTickets.unshift(ticket);
+  if (state.kdsTickets.length > 15) state.kdsTickets.pop();
+  saveOpsState();
+
+  // Award +1 member loyalty stamp
+  state.stamps = Math.min(5, state.stamps + 1);
+  safeStorageSet(STORAGE_KEYS.stamps, state.stamps);
 
   state.orders.unshift({
     orderNo: ticketNo,
@@ -1848,10 +2665,11 @@ function createDigitalQueueOrder({ customerName, customerAddress, customTimeNote
     items: ticket.items,
     ticketRef: ticket
   });
-  if (state.orders.length > 10) state.orders.pop();
-  safeStorageSet('bunds_orders_v3', state.orders);
+  if (state.orders.length > 12) state.orders.pop();
+  safeStorageSet(STORAGE_KEYS.orders, state.orders);
 
   renderQueueAndSlots();
+  renderLoyaltyUI();
   renderOrdersHistory();
   startTicketCountdownLoop();
   syncCartUI();
@@ -1861,7 +2679,7 @@ function createDigitalQueueOrder({ customerName, customerAddress, customTimeNote
 
 function buildTicketWhatsAppText(ticket) {
   const lines = [
-    `Halo *Bunds Pizza & Mam Salad*, saya sudah mengunci antrean online:`,
+    'Halo *Bunds Pizza & Mam Salad*, saya sudah mengunci antrean online:',
     `*Tiket Antrean:* ${ticket.ticketNo}`,
     `*Slot / Estimasi Siap:* ${ticket.slotLabel} (Siap ~${ticket.readyClock} WIB)`,
     ''
@@ -1869,11 +2687,11 @@ function buildTicketWhatsAppText(ticket) {
 
   ticket.items.forEach((item, idx) => {
     const det = item.details ? ` (${item.details})` : '';
-    lines.push(`${idx + 1}. ${item.qty}× ${item.name}${det} — ${formatRupiah(item.unitPrice * item.qty)}`);
+    lines.push(`${idx + 1}. ${item.qty}× ${item.name}${det} — ${item.unitPrice === 0 ? 'GRATIS' : formatRupiah(item.unitPrice * item.qty)}`);
   });
 
   lines.push('');
-  lines.push(`*Subtotal:* ${formatRupiah(ticket.subtotal)}`);
+  lines.push(`*Subtotal:* ${formatRupiah(ticket.subtotal || ticket.total)}`);
   if (ticket.discount > 0) {
     lines.push(`*Voucher (${ticket.voucherCode}):* -${formatRupiah(ticket.discount)}`);
   }
@@ -1891,21 +2709,26 @@ function buildTicketWhatsAppText(ticket) {
   return lines.join('\n');
 }
 
-// 6. Portion Calculator & PO Proposal
+// =========================================================================
+// 11. EVENT CALCULATOR (2–60 TAMU) + B2B WHOLESALE DISCOUNT (5% / 10%)
+// =========================================================================
 let currentCalc = null;
 
 function computeBundleRecommendation(guests, occasion) {
   const items = [];
   let totalSlices = 0;
+  let totalLoyang = 0;
 
   if (occasion === 'hemat') {
     const rameCount = Math.max(1, Math.ceil(guests / 5));
     items.push({ id: 'paket-rame-rame', name: 'Pizza Paket Rame-Rame (Isi 4 Small)', qty: rameCount, unitPrice: 77150 });
     totalSlices += rameCount * 16;
+    totalLoyang += rameCount * 1.5;
     if (guests >= 10) {
       const regCount = Math.floor(guests / 10);
       items.push({ id: 'reg-smokedbeef', name: 'Pizza Smokedbeef Reguler (24 cm)', qty: regCount, unitPrice: 37400 });
       totalSlices += regCount * 8;
+      totalLoyang += regCount;
     }
     const saladBowl = Math.max(1, Math.ceil(guests / 5));
     items.push({ id: 'mam-salad-buah', name: 'Mam Salad Buah (Medium Bowl 500 ml)', qty: saladBowl, unitPrice: 28000, details: 'Medium Bowl (500 ml)' });
@@ -1913,6 +2736,7 @@ function computeBundleRecommendation(guests, occasion) {
     if (guests <= 3) {
       items.push({ id: 'meat-lover', name: 'Pizza Meat Lover (24 cm · Extra Bite Keju)', qty: 1, unitPrice: 77150, details: 'Extra Bite Keju' });
       totalSlices += 8;
+      totalLoyang += 1;
       items.push({ id: 'mam-salad-buah', name: 'Mam Salad Buah (Medium Bowl 500 ml)', qty: 1, unitPrice: 28000, details: 'Medium Bowl (500 ml)' });
       items.push({ id: 'minum-sinom', name: 'Sinom Dingin Khas Jatim', qty: guests, unitPrice: 10650 });
     } else {
@@ -1920,9 +2744,11 @@ function computeBundleRecommendation(guests, occasion) {
       const rameCount = Math.max(0, Math.ceil((guests - paket3 * 5) / 5));
       items.push({ id: 'paket-3', name: 'Paket Hemat 3 (2 Pizza Premium Mozza)', qty: paket3, unitPrice: 105000 });
       totalSlices += paket3 * 16;
+      totalLoyang += paket3 * 2;
       if (rameCount > 0) {
         items.push({ id: 'paket-rame-rame', name: 'Pizza Paket Rame-Rame (Isi 4 Small)', qty: rameCount, unitPrice: 77150 });
         totalSlices += rameCount * 16;
+        totalLoyang += rameCount * 1.5;
       }
       const familySalad = Math.max(1, Math.ceil(guests / 6));
       items.push({ id: 'mam-salad-buah', name: 'Mam Salad Buah (Family Box 1000 ml)', qty: familySalad, unitPrice: 45000, details: 'Family Box Sharing (1000 ml)' });
@@ -1932,6 +2758,7 @@ function computeBundleRecommendation(guests, occasion) {
     const rameCount = Math.max(1, Math.ceil(guests / 4));
     items.push({ id: 'paket-rame-rame', name: 'Pizza Paket Rame-Rame (Isi 4 Small)', qty: rameCount, unitPrice: 77150 });
     totalSlices += rameCount * 16;
+    totalLoyang += rameCount * 1.5;
     items.push({ id: 'mam-salad-buah', name: 'Mam Salad Buah (Personal Cup 300 ml)', qty: guests, unitPrice: 18000, details: 'Personal Cup (300 ml)' });
     items.push({ id: 'minum-sinom', name: 'Sinom Dingin Khas Jatim', qty: guests, unitPrice: 10650 });
   } else {
@@ -1940,18 +2767,40 @@ function computeBundleRecommendation(guests, occasion) {
     const chickQty = Math.floor(loyang / 2);
     items.push({ id: 'meat-lover', name: 'Pizza Meat Lover (24 cm · Mozza)', qty: meatQty, unitPrice: 59850 });
     totalSlices += meatQty * 8;
+    totalLoyang += meatQty;
     if (chickQty > 0) {
       items.push({ id: 'chicken-cheese', name: 'Pizza Chicken Cheese (24 cm · Mozza)', qty: chickQty, unitPrice: 55900 });
       totalSlices += chickQty * 8;
+      totalLoyang += chickQty;
     }
     const saladCup = Math.max(1, Math.ceil(guests / 2.5));
     items.push({ id: 'mam-salad-buah', name: 'Mam Salad Buah (Personal Cup 300 ml)', qty: saladCup, unitPrice: 18000, details: 'Personal Cup (300 ml)' });
     items.push({ id: 'minum-sinom', name: 'Sinom Dingin Khas Jatim', qty: Math.min(guests, Math.max(2, Math.ceil(guests / 2))), unitPrice: 10650 });
   }
 
-  const total = items.reduce((acc, it) => acc + it.qty * it.unitPrice, 0);
+  const grossTotal = items.reduce((acc, it) => acc + it.qty * it.unitPrice, 0);
+  const roundedLoyang = Math.ceil(totalLoyang);
+  let wholesalePct = 0;
+  if (roundedLoyang >= 20) wholesalePct = 10;
+  else if (roundedLoyang >= 10) wholesalePct = 5;
+
+  const wholesaleDiscount = Math.round((grossTotal * wholesalePct) / 100);
+  const total = grossTotal - wholesaleDiscount;
   const slicesPerPerson = (totalSlices / guests).toFixed(1).replace('.0', '');
-  return { guests, occasion, items, total, perHead: total / guests, totalSlices, slicesPerPerson };
+
+  return {
+    guests,
+    occasion,
+    items,
+    grossTotal,
+    wholesalePct,
+    wholesaleDiscount,
+    total,
+    perHead: total / guests,
+    totalSlices,
+    slicesPerPerson,
+    roundedLoyang
+  };
 }
 
 function renderCalculator() {
@@ -1966,9 +2815,19 @@ function renderCalculator() {
 
   document.getElementById('calc-metrics').innerHTML = `
     <div class="calc-metric-box"><span>Total Potongan</span><strong>±${currentCalc.totalSlices} slice</strong></div>
+    <div class="calc-metric-box"><span>Setara Loyang</span><strong>±${currentCalc.roundedLoyang} loyang</strong></div>
     <div class="calc-metric-box"><span>Porsi / Orang</span><strong>±${currentCalc.slicesPerPerson} slice</strong></div>
-    <div class="calc-metric-box"><span>Jenis Menu</span><strong>${currentCalc.items.length} kategori</strong></div>
   `;
+
+  const banner = document.getElementById('wholesale-banner');
+  if (banner) {
+    if (currentCalc.wholesalePct > 0) {
+      banner.hidden = false;
+      banner.textContent = `🎉 Diskon Grosir B2B ${currentCalc.wholesalePct}% aktif (±${currentCalc.roundedLoyang} loyang): hemat ${formatRupiah(currentCalc.wholesaleDiscount)} dari ${formatRupiah(currentCalc.grossTotal)}!`;
+    } else {
+      banner.hidden = true;
+    }
+  }
 
   const listEl = document.getElementById('calc-items');
   listEl.innerHTML = '';
@@ -1979,21 +2838,26 @@ function renderCalculator() {
   }
 }
 
-// 7. OTR Schedule Board
+// =========================================================================
+// 12. OTR SCHEDULE, GALLERY, REVIEWS & ORDER HISTORY
+// =========================================================================
 function renderOtrSchedule() {
   const card = document.getElementById('otr-schedule-card');
+  const doughPill = document.getElementById('otr-live-dough-pill');
+  if (doughPill) {
+    doughPill.textContent = `Sisa ${state.otrDoughLeft} Loyang`;
+  }
   if (!card) return;
   const info = state.otrSchedules[state.activeOtrDay] || DEFAULT_OTR_SCHEDULES['senin-kamis'];
 
   card.innerHTML = `
-    <h4>${info.title}</h4>
-    <p><strong>Titik Lokasi:</strong> ${info.spot}</p>
-    <p><strong>Jam Operasional:</strong> ${info.hours}</p>
-    <span class="otr-schedule-status">${info.status}</span>
+    <h4>${escapeHtml(info.title)}</h4>
+    <p><strong>Titik Lokasi:</strong> ${escapeHtml(info.spot)}</p>
+    <p><strong>Jam Operasional:</strong> ${escapeHtml(info.hours)}</p>
+    <span class="otr-schedule-status">${escapeHtml(info.status)}</span>
   `;
 }
 
-// 8. Gallery & Lightbox
 function renderGallery() {
   const grid = document.getElementById('gallery-grid');
   if (!grid) return;
@@ -2025,7 +2889,6 @@ function openLightbox(item) {
   document.getElementById('lightbox-dialog').showModal();
 }
 
-// 9. Reviews
 function renderReviews() {
   const grid = document.getElementById('reviews-grid');
   if (!grid) return;
@@ -2042,27 +2905,20 @@ function renderReviews() {
     block.innerHTML = `
       <div>
         <div class="review-stars-sm" aria-label="Rating ${rev.rating} dari 5">${stars}</div>
-        <p>“${rev.text}”</p>
+        <p>“${escapeHtml(rev.text)}”</p>
       </div>
       <footer>
-        <strong>${rev.name}</strong>
-        <span>Favorit: ${rev.favorite || 'Bunds Pizza & Mam Salad'}</span>
+        <strong>${escapeHtml(rev.name)}</strong>
+        <span>Favorit: ${escapeHtml(rev.favorite || 'Bunds Pizza & Mam Salad')}</span>
       </footer>
     `;
     grid.appendChild(block);
   }
 }
 
-// 10. Order History
 function renderOrdersHistory() {
-  const badge = document.getElementById('header-orders-count');
   const emptyEl = document.getElementById('orders-empty');
   const listEl = document.getElementById('orders-history-list');
-
-  if (badge) {
-    badge.textContent = String(state.orders.length);
-    badge.hidden = state.orders.length === 0;
-  }
   if (!emptyEl || !listEl) return;
 
   if (state.orders.length === 0) {
@@ -2078,21 +2934,21 @@ function renderOrdersHistory() {
     li.className = 'order-history-card';
 
     const itemsMarkup = order.items
-      .map((i) => `<li>${i.qty}× ${i.name}${i.details ? ` (${i.details})` : ''}</li>`)
+      .map((i) => `<li>${i.qty}× ${escapeHtml(i.name)}${i.details ? ` (${escapeHtml(i.details)})` : ''}</li>`)
       .join('');
 
     li.innerHTML = `
       <div class="order-history-head">
-        <strong>${order.orderNo}</strong>
-        <span class="otr-pill">${order.slotLabel || order.method}</span>
+        <strong>${escapeHtml(order.orderNo)}</strong>
+        <span class="otr-pill">${escapeHtml(order.slotLabel || order.method)}</span>
       </div>
-      <p class="order-history-meta">${order.date} · ${order.customerName} · ${order.payment}</p>
+      <p class="order-history-meta">${escapeHtml(order.date)} · ${escapeHtml(order.customerName)} · ${escapeHtml(order.payment)}</p>
       <ul class="order-history-items">${itemsMarkup}</ul>
       <div class="order-history-foot">
         <strong class="tabular">Total ${formatRupiah(order.total)}</strong>
         <div class="order-foot-btns">
-          <button type="button" class="btn-chip-ghost" data-view-ticket="${order.orderNo}">Lihat QR</button>
-          <button type="button" class="btn-chip-sm" data-reorder-id="${order.orderNo}">Pesan Ulang</button>
+          <button type="button" class="btn-chip-ghost" data-view-ticket="${escapeHtml(order.orderNo)}">Lihat QR</button>
+          <button type="button" class="btn-chip-sm" data-reorder-id="${escapeHtml(order.orderNo)}">Pesan Ulang</button>
         </div>
       </div>
     `;
@@ -2100,6 +2956,569 @@ function renderOrdersHistory() {
   }
 }
 
+// =========================================================================
+// 13. 5-ROLE DEMO AUTO-FILL LOGIN & LIVE OPERATIONAL WORKSPACE DASHBOARD
+// =========================================================================
+function selectDemoLoginRole(roleKey, showAutofillBadges = true) {
+  const role = DEMO_ROLES[roleKey] || DEMO_ROLES.dapur;
+  state.selectedLoginRole = role.key;
+
+  for (const card of document.querySelectorAll('[data-demo-role]')) {
+    card.classList.toggle('is-selected', card.dataset.demoRole === role.key);
+  }
+
+  const emailEl = document.getElementById('login-email');
+  const passEl = document.getElementById('login-password');
+  const submitBtn = document.getElementById('login-submit-btn');
+  const badgeE = document.getElementById('autofill-email-badge');
+  const badgeP = document.getElementById('autofill-pass-badge');
+  const errEl = document.getElementById('login-error-msg');
+
+  if (emailEl) emailEl.value = role.email;
+  if (passEl) passEl.value = role.pass;
+  if (submitBtn) submitBtn.textContent = `Masuk sebagai ${role.label} →`;
+  if (badgeE) badgeE.hidden = !showAutofillBadges;
+  if (badgeP) badgeP.hidden = !showAutofillBadges;
+  if (errEl) errEl.textContent = '';
+}
+
+function openDemoLoginModal(preferredRole = null) {
+  const dialog = document.getElementById('login-dialog');
+  if (!dialog) return;
+  selectDemoLoginRole(preferredRole || state.currentRole || 'dapur', true);
+  dialog.showModal();
+}
+
+function updateRoleHeaderAndBar() {
+  const headerLabel = document.getElementById('header-role-label');
+  const roleBar = document.getElementById('role-active-bar');
+  const barBadge = document.getElementById('role-bar-badge');
+  const barDesc = document.getElementById('role-bar-desc');
+
+  if (!state.currentRole || !DEMO_ROLES[state.currentRole]) {
+    if (headerLabel) headerLabel.textContent = 'Demo Role';
+    if (roleBar) roleBar.hidden = true;
+    return;
+  }
+
+  const role = DEMO_ROLES[state.currentRole];
+  if (headerLabel) headerLabel.textContent = `● ${role.shortLabel}`;
+  if (roleBar) roleBar.hidden = false;
+  if (barBadge) barBadge.textContent = role.label;
+  if (barDesc) barDesc.textContent = role.desc;
+}
+
+function advanceKdsTicketStep(ticketNo, resetToZero = false) {
+  const ticket = state.kdsTickets.find((t) => t.ticketNo === ticketNo);
+  if (!ticket) return;
+
+  ticket.step = resetToZero ? 0 : Math.min(3, (ticket.step || 0) + 1);
+  if (ticket.step >= 3 && state.queueLoyang > 0) {
+    state.queueLoyang = Math.max(0, state.queueLoyang - 1);
+  }
+
+  if (state.activeTicket && state.activeTicket.ticketNo === ticketNo) {
+    state.activeTicket.step = ticket.step;
+    safeStorageSet(STORAGE_KEYS.ticket, state.activeTicket);
+    renderActiveTicketUI();
+  }
+
+  saveOpsState();
+  renderQueueAndSlots();
+  renderWorkspaceContent();
+}
+
+function toggleMenuStock(menuId) {
+  const idx = state.soldOutIds.indexOf(menuId);
+  if (idx === -1) {
+    state.soldOutIds.push(menuId);
+  } else {
+    state.soldOutIds.splice(idx, 1);
+  }
+  saveOpsState();
+  renderMenu();
+  renderWorkspaceContent();
+}
+
+function exportOwnerDailyCsv() {
+  const rows = [
+    ['Tiket', 'Pemesan', 'Metode', 'Pembayaran', 'Status Dapur', 'Total (IDR)', 'Rincian Menu']
+  ];
+  for (const t of state.kdsTickets) {
+    const itemsStr = t.items.map((i) => `${i.qty}x ${i.name}`).join('; ');
+    rows.push([
+      t.ticketNo,
+      t.customerName,
+      t.method,
+      t.payment,
+      KDS_STEP_LABELS[t.step] || 'Aktif',
+      String(t.total),
+      itemsStr
+    ]);
+  }
+  const csvContent = rows
+    .map((r) => r.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(','))
+    .join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `laporan-bunds-pizza-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function renderStockChecklistHtml() {
+  return MENU_ITEMS.map((m) => {
+    const isOut = state.soldOutIds.includes(m.id);
+    return `
+      <div class="stock-item-row">
+        <span><strong>${escapeHtml(m.name)}</strong> · ${formatRupiah(m.price)}</span>
+        <button type="button" class="stock-toggle-btn ${isOut ? 'is-out' : 'is-available'}" data-toggle-stock="${m.id}">
+          ${isOut ? 'Habis (Klik Aktifkan)' : 'Tersedia ✓'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderWorkspaceContent() {
+  const roleKey = state.currentRole;
+  const body = document.getElementById('workspace-body');
+  const eyebrow = document.getElementById('ws-role-eyebrow');
+  const title = document.getElementById('workspace-title');
+  if (!body || !roleKey || !DEMO_ROLES[roleKey]) return;
+
+  const role = DEMO_ROLES[roleKey];
+  if (eyebrow) eyebrow.textContent = `Mode Demo Aktif · ${role.email}`;
+  if (title) title.textContent = `Dashboard ${role.label}`;
+
+  if (roleKey === 'pelanggan') {
+    const favItems = MENU_ITEMS.filter((m) => state.favorites.includes(m.id));
+    body.innerHTML = `
+      <div class="ws-kpi-grid">
+        <div class="ws-kpi"><span>Stempel Loyalitas</span><strong class="tabular">${state.stamps} / 5</strong><small>${state.stamps >= 5 ? 'Siap Klaim Gratis!' : `${5 - state.stamps} pesanan lagi`}</small></div>
+        <div class="ws-kpi"><span>Tiket Antrean Aktif</span><strong>${state.activeTicket ? escapeHtml(state.activeTicket.ticketNo) : 'Belum Ada'}</strong><small>${state.activeTicket ? escapeHtml(KDS_STEP_LABELS[state.activeTicket.step]) : 'Kunci dari halaman utama'}</small></div>
+        <div class="ws-kpi"><span>Menu Favorit Tersimpan</span><strong class="tabular">${favItems.length}</strong><small>Tersimpan di PWA</small></div>
+        <div class="ws-kpi"><span>Riwayat Pesanan</span><strong class="tabular">${state.orders.length}</strong><small>Bisa pesan ulang 1 klik</small></div>
+      </div>
+
+      <div class="ws-cols">
+        <section class="ws-panel">
+          <h2>🎫 Kartu Stempel &amp; Tiket Aktif</h2>
+          <p class="dialog-desc">Setiap pesanan online yang kamu kunci otomatis menambah +1 stempel menuju hadiah <strong>Mam Salad Buah Cup / Sinom Gratis</strong>.</p>
+          <div class="owner-action-row">
+            <button type="button" class="btn btn-primary" id="ws-claim-stamp-btn" ${state.stamps < 5 ? 'disabled' : ''}>
+              ${state.stamps >= 5 ? '🎁 Klaim Mam Salad Gratis!' : `Kumpulkan ${5 - state.stamps} Stempel Lagi`}
+            </button>
+            <button type="button" class="btn btn-secondary" id="ws-open-active-ticket" ${state.activeTicket ? '' : 'disabled'}>Buka Tiket QR Aktif</button>
+            <button type="button" class="btn btn-secondary" id="ws-open-orders-history">Riwayat Pesanan (${state.orders.length})</button>
+          </div>
+        </section>
+
+        <section class="ws-panel">
+          <h2>♥ Menu Favoritmu</h2>
+          ${favItems.length ? favItems.map((m) => `
+            <div class="stock-item-row">
+              <span><strong>${escapeHtml(m.name)}</strong> · ${formatRupiah(m.price)}</span>
+              <button type="button" class="btn-chip-sm" data-ws-quick-add="${m.id}">+ Keranjang</button>
+            </div>
+          `).join('') : '<p class="dialog-desc">Belum ada menu favorit. Klik ikon hati ♡ di kartu menu untuk menyimpan favoritmu.</p>'}
+        </section>
+      </div>
+    `;
+
+    body.querySelector('#ws-claim-stamp-btn')?.addEventListener('click', () => {
+      claimLoyaltyReward();
+      document.getElementById('workspace-dialog')?.close();
+      document.getElementById('cart-dialog')?.showModal();
+    });
+    body.querySelector('#ws-open-active-ticket')?.addEventListener('click', () => {
+      document.getElementById('workspace-dialog')?.close();
+      renderActiveTicketUI();
+      document.getElementById('ticket-dialog')?.showModal();
+    });
+    body.querySelector('#ws-open-orders-history')?.addEventListener('click', () => {
+      document.getElementById('workspace-dialog')?.close();
+      document.getElementById('orders-dialog')?.showModal();
+    });
+    for (const b of body.querySelectorAll('[data-ws-quick-add]')) {
+      b.addEventListener('click', () => {
+        const item = MENU_ITEMS.find((m) => m.id === b.dataset.wsQuickAdd);
+        if (!item) return;
+        addToCart({ id: item.id, name: item.name, unitPrice: item.price, qty: 1 });
+        b.textContent = 'Ditambah ✓';
+      });
+    }
+    return;
+  }
+
+  if (roleKey === 'dapur') {
+    const activeCount = state.kdsTickets.filter((t) => t.step < 3).length;
+    const readyCount = state.kdsTickets.filter((t) => t.step >= 3).length;
+
+    body.innerHTML = `
+      <div class="ws-kpi-grid">
+        <div class="ws-kpi"><span>Antrean Oven Aktif</span><strong class="tabular">${state.queueLoyang} Loyang</strong><small>Kapasitas 3 loyang/batch</small></div>
+        <div class="ws-kpi"><span>Tiket Diproses</span><strong class="tabular">${activeCount}</strong><small>Real-time sinkron ke pelanggan</small></div>
+        <div class="ws-kpi"><span>Siap Diambil</span><strong class="tabular">${readyCount}</strong><small>Siap serah terima kasir</small></div>
+      </div>
+
+      <div class="ws-cols">
+        <section class="ws-panel">
+          <h2>🔥 Antrean Tiket Dapur (KDS) <span>Klik untuk majukan tahap</span></h2>
+          ${state.kdsTickets.map((t) => {
+            const label = KDS_STEP_LABELS[t.step] || 'Aktif';
+            const nextLabel = t.step < 3 ? `Majukan ke: ${KDS_STEP_LABELS[t.step + 1]} →` : 'Selesai · Siap Diambil ✓';
+            return `
+              <article class="kds-card step-${t.step}">
+                <div class="kds-card-top">
+                  <strong>${escapeHtml(t.ticketNo)} · ${escapeHtml(t.customerName)}</strong>
+                  <span class="otr-pill">${escapeHtml(label)}</span>
+                </div>
+                <p class="kds-items">${t.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}${i.details ? ` (${escapeHtml(i.details)})` : ''}`).join(' · ')}</p>
+                <div class="kds-card-foot">
+                  <small>${escapeHtml(t.method)} · Target ~${escapeHtml(t.readyClock)} WIB</small>
+                  <div class="order-foot-btns">
+                    ${t.step < 3
+                      ? `<button type="button" class="btn-chip-sm" data-kds-advance="${escapeHtml(t.ticketNo)}">${escapeHtml(nextLabel)}</button>`
+                      : `<button type="button" class="btn-chip-ghost" data-kds-reset="${escapeHtml(t.ticketNo)}">Ulang Demo</button>`}
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </section>
+
+        <section class="ws-panel">
+          <h2>⚙️ Kontrol Beban Oven Live</h2>
+          <p class="dialog-desc">Ubah jumlah loyang yang sedang antre di oven — estimasi di halaman pelanggan otomatis berubah secara real-time (bahkan antar tab browser!).</p>
+          <div class="owner-action-row">
+            <button type="button" class="btn-chip-ghost" id="kds-dec-oven">−1 Loyang</button>
+            <strong class="tabular" style="align-self:center;padding-inline:0.5rem;">${state.queueLoyang} Loyang</strong>
+            <button type="button" class="btn-chip-sm" id="kds-inc-oven">+1 Loyang</button>
+          </div>
+          <hr style="border:0;border-top:1px solid var(--border);margin:0.4rem 0;">
+          <h2>📦 Stok Bahan Cepat</h2>
+          <div class="stock-list">${renderStockChecklistHtml()}</div>
+        </section>
+      </div>
+    `;
+
+    for (const b of body.querySelectorAll('[data-kds-advance]')) {
+      b.addEventListener('click', () => advanceKdsTicketStep(b.dataset.kdsAdvance, false));
+    }
+    for (const b of body.querySelectorAll('[data-kds-reset]')) {
+      b.addEventListener('click', () => advanceKdsTicketStep(b.dataset.kdsReset, true));
+    }
+    body.querySelector('#kds-dec-oven')?.addEventListener('click', () => {
+      state.queueLoyang = Math.max(0, state.queueLoyang - 1);
+      saveOpsState();
+      renderQueueAndSlots();
+      renderWorkspaceContent();
+    });
+    body.querySelector('#kds-inc-oven')?.addEventListener('click', () => {
+      state.queueLoyang = Math.min(12, state.queueLoyang + 1);
+      saveOpsState();
+      renderQueueAndSlots();
+      renderWorkspaceContent();
+    });
+    for (const b of body.querySelectorAll('[data-toggle-stock]')) {
+      b.addEventListener('click', () => toggleMenuStock(b.dataset.toggleStock));
+    }
+    return;
+  }
+
+  if (roleKey === 'kasir') {
+    body.innerHTML = `
+      <div class="ws-cols">
+        <section class="ws-panel">
+          <h2>🧾 Verifikasi Tiket QR &amp; Pembayaran</h2>
+          ${state.kdsTickets.map((t) => `
+            <article class="kds-card step-${t.step}">
+              <div class="kds-card-top">
+                <strong>${escapeHtml(t.ticketNo)} · ${escapeHtml(t.customerName)}</strong>
+                <span class="otr-pill">${t.paid ? 'LUNAS ✓' : 'Belum Bayar'}</span>
+              </div>
+              <p class="kds-items">${t.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}`).join(' · ')} — <strong>${formatRupiah(t.total)}</strong> (${escapeHtml(t.payment)})</p>
+              <div class="kds-card-foot">
+                <small>Status Dapur: ${escapeHtml(KDS_STEP_LABELS[t.step])}</small>
+                <div class="order-foot-btns">
+                  <button type="button" class="btn-chip-sm" data-kasir-paid="${escapeHtml(t.ticketNo)}">${t.paid ? 'Tandai Belum' : 'Konfirmasi Lunas'}</button>
+                  <button type="button" class="btn-chip-ghost" data-kasir-print="${escapeHtml(t.ticketNo)}">Cetak Struk 80mm</button>
+                </div>
+              </div>
+            </article>
+          `).join('')}
+        </section>
+
+        <section class="ws-panel">
+          <h2>⚡ Input Cepat Walk-In (POS)</h2>
+          <form id="kasir-walkin-form" class="online-form">
+            <div class="form-field">
+              <label for="walkin-name">Nama Pembeli Walk-In</label>
+              <input type="text" id="walkin-name" required placeholder="Mis. Ibu Siti (Walk-In)">
+            </div>
+            <div class="form-field">
+              <label for="walkin-menu">Pilih Menu Cepat</label>
+              <select id="walkin-menu">
+                ${MENU_ITEMS.filter((m) => !state.soldOutIds.includes(m.id)).map((m) => `<option value="${m.id}">${escapeHtml(m.name)} (${formatRupiah(m.price)})</option>`).join('')}
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Tambah ke Antrean Oven &amp; KDS</button>
+          </form>
+
+          <hr style="border:0;border-top:1px solid var(--border);margin:0.4rem 0;">
+          <h2>📦 Atur Stok Habis (Sold Out)</h2>
+          <div class="stock-list">${renderStockChecklistHtml()}</div>
+        </section>
+      </div>
+    `;
+
+    for (const b of body.querySelectorAll('[data-kasir-paid]')) {
+      b.addEventListener('click', () => {
+        const t = state.kdsTickets.find((x) => x.ticketNo === b.dataset.kasirPaid);
+        if (!t) return;
+        t.paid = !t.paid;
+        saveOpsState();
+        renderWorkspaceContent();
+      });
+    }
+    for (const b of body.querySelectorAll('[data-kasir-print]')) {
+      b.addEventListener('click', () => {
+        const t = state.kdsTickets.find((x) => x.ticketNo === b.dataset.kasirPrint);
+        if (t) printThermalReceipt(t);
+      });
+    }
+    body.querySelector('#kasir-walkin-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = body.querySelector('#walkin-name').value.trim();
+      const menuId = body.querySelector('#walkin-menu').value;
+      const item = MENU_ITEMS.find((m) => m.id === menuId);
+      if (!name || !item) return;
+
+      const seq = 48 + state.kdsTickets.length;
+      const ticketNo = `#BP-${String(seq).padStart(3, '0')}`;
+      const readyEpoch = Date.now() + 20 * 60000;
+      state.kdsTickets.unshift({
+        ticketNo,
+        customerName: `${name} (Walk-In)`,
+        method: 'Walk-In Kasir Ruko A3',
+        payment: 'Tunai Kasir',
+        paid: true,
+        slotLabel: 'Walk-In',
+        readyClock: formatClockFromEpoch(readyEpoch),
+        readyEpoch,
+        estimatedMins: 20,
+        step: 1,
+        subtotal: item.price,
+        discount: 0,
+        voucherCode: '',
+        total: item.price,
+        items: [{ id: item.id, name: item.name, unitPrice: item.price, qty: 1, details: 'Walk-In Outlet' }]
+      });
+      if (item.loyangWeight > 0) state.queueLoyang = Math.min(12, state.queueLoyang + 1);
+      saveOpsState();
+      renderQueueAndSlots();
+      renderWorkspaceContent();
+    });
+    for (const b of body.querySelectorAll('[data-toggle-stock]')) {
+      b.addEventListener('click', () => toggleMenuStock(b.dataset.toggleStock));
+    }
+    return;
+  }
+
+  if (roleKey === 'kurir') {
+    const deliveries = state.kdsTickets.filter((t) => t.method.includes('Kurir'));
+    const curInfo = state.otrSchedules[state.activeOtrDay] || DEFAULT_OTR_SCHEDULES['senin-kamis'];
+
+    body.innerHTML = `
+      <div class="ws-cols">
+        <section class="ws-panel">
+          <h2>🛵 Daftar Pengantaran Kurir Lokal (${deliveries.length})</h2>
+          ${deliveries.length ? deliveries.map((d) => {
+            const dStatus = d.deliveryStatus || 'Siap Antar';
+            const nextStatus = dStatus === 'Siap Antar' ? 'Di Jalan' : (dStatus === 'Di Jalan' ? 'Terkirim' : 'Siap Antar');
+            return `
+              <article class="kds-card step-${dStatus === 'Terkirim' ? 3 : (dStatus === 'Di Jalan' ? 2 : 1)}">
+                <div class="kds-card-top">
+                  <strong>${escapeHtml(d.ticketNo)} · ${escapeHtml(d.customerName)}</strong>
+                  <span class="otr-pill">${escapeHtml(dStatus)}</span>
+                </div>
+                <p class="kds-items">📍 ${escapeHtml(d.customerAddress || d.zoneLabel || 'Area Krian')} · ${formatRupiah(d.total)} (${escapeHtml(d.payment)})</p>
+                <div class="kds-card-foot">
+                  <a class="btn-chip-ghost" href="https://maps.google.com/?q=${encodeURIComponent(d.customerAddress || 'Krian Sidoarjo')}" target="_blank" rel="noopener noreferrer">Buka Maps</a>
+                  <button type="button" class="btn-chip-sm" data-kurir-step="${escapeHtml(d.ticketNo)}" data-next-status="${nextStatus}">Ubah ke: ${nextStatus}</button>
+                </div>
+              </article>
+            `;
+          }).join('') : '<p class="dialog-desc">Belum ada antrean kurir lokal. Pelanggan yang memilih metode "Kurir Lokal" akan muncul otomatis di sini.</p>'}
+        </section>
+
+        <section class="ws-panel">
+          <h2>🚐 Update Radar Mobil OTR &amp; Sisa Adonan</h2>
+          <form id="ws-otr-form" class="online-form">
+            <div class="form-field">
+              <label for="ws-otr-day">Pilih Hari Jadwal OTR</label>
+              <select id="ws-otr-day">
+                <option value="senin-kamis" ${state.activeOtrDay === 'senin-kamis' ? 'selected' : ''}>Senin – Kamis</option>
+                <option value="jumat" ${state.activeOtrDay === 'jumat' ? 'selected' : ''}>Jumat</option>
+                <option value="sabtu" ${state.activeOtrDay === 'sabtu' ? 'selected' : ''}>Sabtu</option>
+                <option value="minggu" ${state.activeOtrDay === 'minggu' ? 'selected' : ''}>Minggu</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="ws-otr-dough">Sisa Adonan Mobil OTR (Loyang)</label>
+              <input type="number" id="ws-otr-dough" min="0" max="100" value="${state.otrDoughLeft}">
+            </div>
+            <div class="form-field">
+              <label for="ws-otr-spot">Titik Lokasi Hari Ini</label>
+              <input type="text" id="ws-otr-spot" required value="${escapeHtml(curInfo.spot)}">
+            </div>
+            <div class="form-field">
+              <label for="ws-otr-hours">Jam Mangkal</label>
+              <input type="text" id="ws-otr-hours" required value="${escapeHtml(curInfo.hours)}">
+            </div>
+            <div class="form-field">
+              <label for="ws-otr-status">Info Status</label>
+              <input type="text" id="ws-otr-status" required value="${escapeHtml(curInfo.status)}">
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan &amp; Terbitkan ke Halaman Utama</button>
+          </form>
+        </section>
+      </div>
+    `;
+
+    for (const b of body.querySelectorAll('[data-kurir-step]')) {
+      b.addEventListener('click', () => {
+        const d = state.kdsTickets.find((x) => x.ticketNo === b.dataset.kurirStep);
+        if (!d) return;
+        d.deliveryStatus = b.dataset.nextStatus;
+        if (d.deliveryStatus === 'Terkirim') d.step = 3;
+        saveOpsState();
+        renderWorkspaceContent();
+      });
+    }
+
+    const daySel = body.querySelector('#ws-otr-day');
+    daySel?.addEventListener('change', (e) => {
+      state.activeOtrDay = e.target.value;
+      renderWorkspaceContent();
+    });
+
+    body.querySelector('#ws-otr-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dayKey = daySel.value;
+      state.otrDoughLeft = Math.max(0, Number(body.querySelector('#ws-otr-dough').value) || 0);
+      state.otrSchedules[dayKey] = {
+        ...state.otrSchedules[dayKey],
+        spot: body.querySelector('#ws-otr-spot').value.trim(),
+        hours: body.querySelector('#ws-otr-hours').value.trim(),
+        status: body.querySelector('#ws-otr-status').value.trim()
+      };
+      state.activeOtrDay = dayKey;
+      saveOpsState();
+      renderOtrSchedule();
+      document.getElementById('workspace-dialog')?.close();
+      showToast(`Radar Mobil OTR diperbarui · Sisa ${state.otrDoughLeft} Loyang!`);
+    });
+    return;
+  }
+
+  // OWNER / PEMILIK UMKM DASHBOARD
+  const baseDailyRevenue = 2485000;
+  const liveTicketRev = state.kdsTickets.reduce((s, t) => s + (t.total || 0), 0);
+  const totalRevenue = baseDailyRevenue + liveTicketRev;
+  const loyangSold = 38 + state.kdsTickets.reduce((s, t) => s + t.items.length, 0);
+  const saladOrders = state.kdsTickets.filter((t) => t.items.some((i) => i.id.includes('salad') || i.id.includes('sinom'))).length;
+  const crossSellPct = Math.round(((16 + saladOrders) / (40 + state.kdsTickets.length)) * 100);
+
+  body.innerHTML = `
+    <div class="ws-kpi-grid">
+      <div class="ws-kpi"><span>Estimasi Omzet Hari Ini</span><strong class="tabular">${formatRupiah(totalRevenue)}</strong><small>Termasuk ${state.kdsTickets.length} tiket PWA aktif</small></div>
+      <div class="ws-kpi"><span>Loyang Terjual</span><strong class="tabular">${loyangSold} Loyang</strong><small>Rata-rata Rp58.900/trx</small></div>
+      <div class="ws-kpi"><span>Cross-Sell Mam Salad</span><strong class="tabular">${crossSellPct}%</strong><small>Target sehat UMKM ≥ 35%</small></div>
+      <div class="ws-kpi"><span>Status Outlet</span><strong>${state.emergencyClosed ? 'Istirahat' : 'Buka Aktif'}</strong><small>Stok habis: ${state.soldOutIds.length} menu</small></div>
+    </div>
+
+    <div class="ws-cols">
+      <section class="ws-panel">
+        <h2>🎛️ Kontrol Cepat Operasional &amp; Laporan</h2>
+        <p class="dialog-desc">Semua tombol di bawah langsung mengubah tampilan halaman pelanggan (tutup sementara saat adonan habis, buka/tutup stok, serta unduh laporan CSV).</p>
+        <div class="owner-action-row">
+          <button type="button" class="btn ${state.emergencyClosed ? 'btn-primary' : 'btn-secondary'}" id="owner-toggle-emergency">
+            ${state.emergencyClosed ? '🟢 Buka Kembali Pesanan Hari Ini' : '🔴 Aktifkan Mode Tutup Darurat / Istirahat'}
+          </button>
+          <button type="button" class="btn btn-secondary" id="owner-export-csv">📥 Unduh Laporan Harian (.CSV)</button>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--border);margin:0.4rem 0;">
+        <h2>🧮 Kalkulator Cepat HPP &amp; Margin Bersih UMKM</h2>
+        <div class="checkout-2col">
+          <div class="form-field">
+            <label for="hpp-sell">Harga Jual / Loyang (Rp)</label>
+            <input type="number" id="hpp-sell" value="59850" step="500">
+          </div>
+          <div class="form-field">
+            <label for="hpp-cost">Modal Bahan &amp; Box (Rp)</label>
+            <input type="number" id="hpp-cost" value="28500" step="500">
+          </div>
+        </div>
+        <div class="wholesale-banner" id="hpp-result-box" style="margin-bottom:0;">Margin Bersih: Rp31.350 / loyang (52.4%)</div>
+      </section>
+
+      <section class="ws-panel">
+        <h2>📦 Manajemen Stok Menu Real-Time</h2>
+        <div class="stock-list">${renderStockChecklistHtml()}</div>
+      </section>
+    </div>
+  `;
+
+  body.querySelector('#owner-toggle-emergency')?.addEventListener('click', () => {
+    state.emergencyClosed = !state.emergencyClosed;
+    saveOpsState();
+    renderQueueAndSlots();
+    renderWorkspaceContent();
+  });
+
+  body.querySelector('#owner-export-csv')?.addEventListener('click', () => {
+    exportOwnerDailyCsv();
+  });
+
+  const sellInp = body.querySelector('#hpp-sell');
+  const costInp = body.querySelector('#hpp-cost');
+  const resBox = body.querySelector('#hpp-result-box');
+  const recalcHpp = () => {
+    const sell = Math.max(1, Number(sellInp.value) || 0);
+    const cost = Math.max(0, Number(costInp.value) || 0);
+    const profit = sell - cost;
+    const pct = ((profit / sell) * 100).toFixed(1);
+    resBox.textContent = `Margin Bersih: ${formatRupiah(profit)} / loyang (${pct}%) · Estimasi 35 loyang/hari = ${formatRupiah(profit * 35)}/hari`;
+  };
+  sellInp?.addEventListener('input', recalcHpp);
+  costInp?.addEventListener('input', recalcHpp);
+  recalcHpp();
+
+  for (const b of body.querySelectorAll('[data-toggle-stock]')) {
+    b.addEventListener('click', () => toggleMenuStock(b.dataset.toggleStock));
+  }
+}
+
+function openWorkspaceModal() {
+  if (!state.currentRole || !DEMO_ROLES[state.currentRole]) {
+    openDemoLoginModal('dapur');
+    return;
+  }
+  renderWorkspaceContent();
+  document.getElementById('workspace-dialog')?.showModal();
+}
+
+// =========================================================================
+// 14. FORM VALIDATION, DIALOG FALLBACK & CROSS-TAB LIVE SYNC
+// =========================================================================
 function validateField(input, errorEl, message) {
   const ok = input.checkValidity();
   if (!ok) {
@@ -2131,14 +3550,42 @@ function setupDialogLightDismissFallback() {
   }
 }
 
+function setupCrossTabStorageSync() {
+  window.addEventListener('storage', (e) => {
+    if (!e.key || !Object.values(STORAGE_KEYS).includes(e.key)) return;
+    loadPersistedState();
+    renderQueueAndSlots();
+    renderMenu();
+    renderOtrSchedule();
+    renderLoyaltyUI();
+    renderOrdersHistory();
+    renderActiveTicketUI();
+    syncCartUI();
+    if (document.getElementById('workspace-dialog')?.open) {
+      renderWorkspaceContent();
+    }
+  });
+}
+
+// =========================================================================
+// 15. INITIALIZE APPLICATION
+// =========================================================================
 function init() {
   loadPersistedState();
+  setupPWA();
+  setupScrollChoreographyAndSpy();
+  setup3DPizzaStage();
+  setupCrossTabStorageSync();
+
   updateStoreStatus();
+  updateRoleHeaderAndBar();
   updateFavCountUI();
+  renderExtraBiteShowcase();
   renderQueueAndSlots();
   renderMenu();
   renderRameRameBuilder();
   renderCalculator();
+  renderLoyaltyUI();
   renderOtrSchedule();
   renderGallery();
   renderReviews();
@@ -2155,7 +3602,7 @@ function init() {
     document.getElementById('toast').hidden = true;
   });
 
-  // Mobile nav
+  // Mobile nav drawer
   const navToggle = document.getElementById('mobile-nav-toggle');
   const mobileNav = document.getElementById('mobile-nav');
   navToggle?.addEventListener('click', () => {
@@ -2170,15 +3617,109 @@ function init() {
     }
   });
 
+  // Extra Bite Inspector CTA buttons
+  document.getElementById('eb-apply-and-browse')?.addEventListener('click', () => {
+    const bite = EXTRA_BITES.find((b) => b.id === state.preferredExtraBite) || EXTRA_BITES[3];
+    selectTab('premium', true);
+    showToast(`${bite.shortName} aktif — pilih pizza untuk langsung menerapkannya!`);
+  });
+  document.getElementById('eb-preview-3d')?.addEventListener('click', () => {
+    state.p3dCrustId = state.preferredExtraBite;
+    update3DPizzaAppearance();
+    document.getElementById('beranda')?.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // Loyalty shortcut & claim button
+  document.getElementById('open-loyalty-shortcut')?.addEventListener('click', () => {
+    document.getElementById('voucher')?.scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('claim-loyalty-reward-btn')?.addEventListener('click', () => {
+    claimLoyaltyReward();
+    document.getElementById('cart-dialog')?.showModal();
+  });
+
+  // Multi-Role Demo Login & Workspace buttons
+  const loginDialog = document.getElementById('login-dialog');
+  const workspaceDialog = document.getElementById('workspace-dialog');
+
+  document.getElementById('open-login-header')?.addEventListener('click', () => {
+    if (state.currentRole) openWorkspaceModal();
+    else openDemoLoginModal('dapur');
+  });
+  document.getElementById('open-kds-demo-btn')?.addEventListener('click', () => {
+    if (state.currentRole === 'dapur') openWorkspaceModal();
+    else openDemoLoginModal('dapur');
+  });
+  document.getElementById('open-otr-editor')?.addEventListener('click', () => {
+    if (state.currentRole === 'kurir' || state.currentRole === 'owner') openWorkspaceModal();
+    else openDemoLoginModal('kurir');
+  });
+  document.getElementById('pwa-tab-role')?.addEventListener('click', () => {
+    if (state.currentRole) openWorkspaceModal();
+    else openDemoLoginModal('pelanggan');
+  });
+  document.getElementById('pwa-tab-ticket')?.addEventListener('click', () => {
+    if (state.activeTicket) {
+      renderActiveTicketUI();
+      document.getElementById('ticket-dialog')?.showModal();
+    } else {
+      document.getElementById('orders-dialog')?.showModal();
+    }
+  });
+
+  document.getElementById('open-workspace-from-bar')?.addEventListener('click', openWorkspaceModal);
+  document.getElementById('switch-role-from-bar')?.addEventListener('click', () => openDemoLoginModal(state.currentRole));
+  document.getElementById('ws-switch-role-btn')?.addEventListener('click', () => {
+    workspaceDialog?.close();
+    openDemoLoginModal(state.currentRole);
+  });
+  document.getElementById('logout-role-btn')?.addEventListener('click', () => {
+    state.currentRole = null;
+    safeStorageSet(STORAGE_KEYS.role, null);
+    updateRoleHeaderAndBar();
+    showToast('Keluar dari sesi Mode Demo Role.');
+  });
+
+  document.getElementById('close-login')?.addEventListener('click', () => loginDialog?.close());
+  document.getElementById('close-workspace')?.addEventListener('click', () => workspaceDialog?.close());
+
+  for (const card of document.querySelectorAll('[data-demo-role]')) {
+    card.addEventListener('click', () => selectDemoLoginRole(card.dataset.demoRole, true));
+  }
+
+  document.getElementById('toggle-login-pass')?.addEventListener('click', (e) => {
+    const passInput = document.getElementById('login-password');
+    if (!passInput) return;
+    const isHidden = passInput.type === 'password';
+    passInput.type = isHidden ? 'text' : 'password';
+    e.currentTarget.textContent = isHidden ? 'Tutup' : 'Lihat';
+    e.currentTarget.setAttribute('aria-pressed', String(isHidden));
+  });
+
+  document.getElementById('login-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const emailVal = document.getElementById('login-email').value.trim().toLowerCase();
+    const passVal = document.getElementById('login-password').value.trim();
+    const errEl = document.getElementById('login-error-msg');
+
+    if (!emailVal || !passVal) {
+      if (errEl) errEl.textContent = 'Pilih salah satu role demo atau lengkapi email & password simulasi.';
+      return;
+    }
+
+    const matchedRole = Object.values(DEMO_ROLES).find((r) => r.email === emailVal) || DEMO_ROLES[state.selectedLoginRole] || DEMO_ROLES.dapur;
+    state.currentRole = matchedRole.key;
+    safeStorageSet(STORAGE_KEYS.role, state.currentRole);
+    updateRoleHeaderAndBar();
+    loginDialog?.close();
+    openWorkspaceModal();
+  });
+
   // Queue Load Simulator buttons (Sepi / Normal / Ramai)
   for (const btn of document.querySelectorAll('[data-sim-load]')) {
     btn.addEventListener('click', () => {
       state.queueLoyang = Number(btn.dataset.simLoad);
-      for (const b of document.querySelectorAll('[data-sim-load]')) {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
-      }
+      saveOpsState();
       renderQueueAndSlots();
       syncCartUI();
     });
@@ -2199,7 +3740,7 @@ function init() {
     });
   }
 
-  // Quick Fill Popular Combo in Online Panel (Pizza + Mam Salad + Sinom)
+  // Quick Fill Popular Combo in Online Panel
   document.getElementById('quick-fill-sample-order')?.addEventListener('click', () => {
     addToCart({ id: 'meat-lover', name: 'Pizza Meat Lover', unitPrice: 59850, qty: 1, details: '24 cm · Mozzarella' });
     addToCart({ id: 'mam-salad-buah', name: 'Mam Salad Buah Creamy Keju', unitPrice: 18000, qty: 1, details: 'Personal Cup (300 ml)' });
@@ -2286,6 +3827,10 @@ function init() {
   const ticketDialog = document.getElementById('ticket-dialog');
   document.getElementById('quick-online-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (state.emergencyClosed && state.orderDay === 'today') {
+      showToast('Outlet sedang istirahat — klik tab "Besok (PO)" untuk pesan jadwal besok.');
+      return;
+    }
     if (state.cart.length === 0) {
       showToast('Pilih minimal 1 menu dulu atau klik "Isi Paket Populer"');
       document.getElementById('quick-fill-sample-order')?.focus();
@@ -2306,14 +3851,14 @@ function init() {
       return;
     }
 
-    createDigitalQueueOrder({
+    const ticket = createDigitalQueueOrder({
       customerName: onlineName.value.trim(),
       customerAddress: onlineAddr.value.trim(),
       customTimeNote: '',
       payment: state.paymentMethod
     });
 
-    document.getElementById('ticket-inline-status').textContent = 'Antrean berhasil dikunci! Tunjukkan QR ini di kasir atau kirim ke WhatsApp.';
+    document.getElementById('ticket-inline-status').textContent = `Antrean ${ticket.ticketNo} dikunci & masuk Dapur KDS! (+1 Stempel Member)`;
     ticketDialog.showModal();
   });
 
@@ -2333,6 +3878,10 @@ function init() {
     window.open(`https://wa.me/${STORE_WA_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   });
 
+  document.getElementById('ticket-print-btn')?.addEventListener('click', () => {
+    if (state.activeTicket) printThermalReceipt(state.activeTicket);
+  });
+
   document.getElementById('ticket-copy-btn')?.addEventListener('click', async () => {
     if (!state.activeTicket) return;
     const ok = await copyText(buildTicketWhatsAppText(state.activeTicket));
@@ -2341,11 +3890,13 @@ function init() {
       : 'Gagal menyalin otomatis — gunakan tombol WhatsApp.';
   });
 
-  // Ticket Kitchen Progress Simulator (Demo Owner)
   document.getElementById('sim-advance-step')?.addEventListener('click', () => {
     if (!state.activeTicket) return;
     state.activeTicket.step = Math.min(3, state.activeTicket.step + 1);
-    safeStorageSet('bunds_active_ticket_v3', state.activeTicket);
+    const kdsMatch = state.kdsTickets.find((t) => t.ticketNo === state.activeTicket.ticketNo);
+    if (kdsMatch) kdsMatch.step = state.activeTicket.step;
+    safeStorageSet(STORAGE_KEYS.ticket, state.activeTicket);
+    saveOpsState();
     renderActiveTicketUI();
     const stepMsgs = [
       'Tahap 1: Pesanan diterima dapur.',
@@ -2360,7 +3911,10 @@ function init() {
     if (!state.activeTicket) return;
     state.activeTicket.step = 0;
     state.activeTicket.readyEpoch = Date.now() + state.activeTicket.estimatedMins * 60 * 1000;
-    safeStorageSet('bunds_active_ticket_v3', state.activeTicket);
+    const kdsMatch = state.kdsTickets.find((t) => t.ticketNo === state.activeTicket.ticketNo);
+    if (kdsMatch) kdsMatch.step = 0;
+    safeStorageSet(STORAGE_KEYS.ticket, state.activeTicket);
+    saveOpsState();
     renderActiveTicketUI();
     document.getElementById('ticket-inline-status').textContent = 'Simulasi diulang ke Tahap 1 (Diterima).';
   });
@@ -2424,9 +3978,9 @@ function init() {
     }
 
     const addBtn = e.target.closest('.btn-card-add');
-    if (!addBtn) return;
+    if (!addBtn || addBtn.disabled) return;
     const item = MENU_ITEMS.find((m) => m.id === addBtn.dataset.itemId);
-    if (!item) return;
+    if (!item || state.soldOutIds.includes(item.id)) return;
 
     if (item.customizer === 'builder') {
       document.getElementById('paket-builder')?.scrollIntoView({ behavior: 'smooth' });
@@ -2527,14 +4081,18 @@ function init() {
   });
   document.getElementById('wa-calc-proposal')?.addEventListener('click', () => {
     if (!currentCalc) return;
+    const wholesaleLine = currentCalc.wholesalePct > 0
+      ? `*Diskon Grosir B2B (${currentCalc.wholesalePct}%):* -${formatRupiah(currentCalc.wholesaleDiscount)}`
+      : '';
     const lines = [
       `Halo *Bunds Pizza & Mam Salad*, saya ingin tanya Pre-Order acara untuk *${currentCalc.guests} orang*:`,
       '',
       ...currentCalc.items.map((it, i) => `${i + 1}. ${it.qty}× ${it.name} — ${formatRupiah(it.qty * it.unitPrice)}`),
       '',
+      wholesaleLine,
       `*Estimasi Total:* ${formatRupiah(currentCalc.total)} (±${formatRupiah(currentCalc.perHead)}/orang)`,
       'Apakah slot oven bisa dijadwalkan untuk acara kami? Terima kasih!'
-    ];
+    ].filter(Boolean);
     window.open(`https://wa.me/${STORE_WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
   });
 
@@ -2583,7 +4141,7 @@ function init() {
   document.getElementById('clear-cart-btn')?.addEventListener('click', () => {
     state.cart = [];
     state.appliedVoucher = null;
-    safeStorageSet('bunds_cart_v3', state.cart);
+    safeStorageSet(STORAGE_KEYS.cart, state.cart);
     renderQueueAndSlots();
     syncCartUI();
   });
@@ -2622,6 +4180,10 @@ function init() {
 
   document.getElementById('checkout-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (state.emergencyClosed && state.orderDay === 'today') {
+      document.getElementById('checkout-inline-status').textContent = 'Outlet sedang mode istirahat — pilih jadwal Besok (PO) dulu.';
+      return;
+    }
     const nameOk = validateField(cartName, document.getElementById('customer-name-error'), 'Isi nama pemesan minimal 2 karakter.');
     let addrOk = true;
     if (!document.getElementById('address-field-wrap').hidden) {
@@ -2644,7 +4206,7 @@ function init() {
     });
 
     cartDialog.close();
-    document.getElementById('ticket-inline-status').textContent = `Tiket ${ticket.ticketNo} diterbitkan! Siap ~${ticket.readyClock} WIB.`;
+    document.getElementById('ticket-inline-status').textContent = `Tiket ${ticket.ticketNo} diterbitkan & masuk Dapur KDS! Siap ~${ticket.readyClock} WIB.`;
     ticketDialog.showModal();
   });
 
@@ -2666,9 +4228,8 @@ function init() {
       : 'Gagal menyalin otomatis — buka Tiket untuk kirim WA.';
   });
 
-  // Orders modal (view QR or 1-click reorder)
+  // Orders modal
   const ordersDialog = document.getElementById('orders-dialog');
-  document.getElementById('open-orders-header')?.addEventListener('click', () => ordersDialog.showModal());
   document.getElementById('close-orders')?.addEventListener('click', () => ordersDialog.close());
   document.getElementById('orders-history-list')?.addEventListener('click', (e) => {
     const viewBtn = e.target.closest('[data-view-ticket]');
@@ -2676,7 +4237,7 @@ function init() {
       const order = state.orders.find((o) => o.orderNo === viewBtn.dataset.viewTicket);
       if (order && order.ticketRef) {
         state.activeTicket = order.ticketRef;
-        safeStorageSet('bunds_active_ticket_v3', state.activeTicket);
+        safeStorageSet(STORAGE_KEYS.ticket, state.activeTicket);
         ordersDialog.close();
         startTicketCountdownLoop();
         ticketDialog.showModal();
@@ -2693,7 +4254,7 @@ function init() {
     cartDialog.showModal();
   });
 
-  // OTR Schedule & Owner Editor
+  // OTR Day Tabs
   for (const btn of document.querySelectorAll('#otr-day-tabs .day-btn')) {
     btn.addEventListener('click', () => {
       state.activeOtrDay = btn.dataset.day;
@@ -2706,41 +4267,6 @@ function init() {
     });
   }
 
-  const otrEditor = document.getElementById('otr-editor-dialog');
-  const populateOtrEditor = (dayKey) => {
-    const info = state.otrSchedules[dayKey] || DEFAULT_OTR_SCHEDULES[dayKey];
-    document.getElementById('otr-edit-day').value = dayKey;
-    document.getElementById('otr-edit-spot').value = info.spot;
-    document.getElementById('otr-edit-hours').value = info.hours;
-    document.getElementById('otr-edit-status').value = info.status;
-  };
-  document.getElementById('open-otr-editor')?.addEventListener('click', () => {
-    populateOtrEditor(state.activeOtrDay);
-    otrEditor.showModal();
-  });
-  document.getElementById('close-otr-editor')?.addEventListener('click', () => otrEditor.close());
-  document.getElementById('otr-edit-day')?.addEventListener('change', (e) => populateOtrEditor(e.target.value));
-  document.getElementById('otr-editor-form')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const dayKey = document.getElementById('otr-edit-day').value;
-    state.otrSchedules[dayKey] = {
-      ...state.otrSchedules[dayKey],
-      spot: document.getElementById('otr-edit-spot').value.trim(),
-      hours: document.getElementById('otr-edit-hours').value.trim(),
-      status: document.getElementById('otr-edit-status').value.trim()
-    };
-    safeStorageSet('bunds_otr_v3', state.otrSchedules);
-    state.activeOtrDay = dayKey;
-    for (const b of document.querySelectorAll('#otr-day-tabs .day-btn')) {
-      const active = b.dataset.day === dayKey;
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-pressed', String(active));
-    }
-    renderOtrSchedule();
-    otrEditor.close();
-    showToast('Papan jadwal Mobil OTR berhasil diperbarui');
-  });
-
   // Gallery Lightbox
   const lightbox = document.getElementById('lightbox-dialog');
   document.getElementById('close-lightbox')?.addEventListener('click', () => lightbox.close());
@@ -2748,7 +4274,7 @@ function init() {
   document.getElementById('lightbox-order-btn')?.addEventListener('click', () => {
     const item = state.lightboxItem ? MENU_ITEMS.find((m) => m.id === state.lightboxItem.menuId) : null;
     lightbox.close();
-    if (!item) return;
+    if (!item || state.soldOutIds.includes(item.id)) return;
     if (item.customizer === 'builder') {
       document.getElementById('paket-builder')?.scrollIntoView({ behavior: 'smooth' });
     } else if (item.customizer === 'simple') {
@@ -2793,9 +4319,9 @@ function init() {
       text: rText.value.trim()
     };
     state.reviews.unshift(newRev);
-    const saved = safeStorageGet('bunds_reviews_v3', []);
+    const saved = safeStorageGet(STORAGE_KEYS.reviews, []);
     saved.unshift(newRev);
-    safeStorageSet('bunds_reviews_v3', saved);
+    safeStorageSet(STORAGE_KEYS.reviews, saved);
     e.target.reset();
     renderReviews();
     reviewDialog.close();

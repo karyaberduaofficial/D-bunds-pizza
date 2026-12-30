@@ -1,0 +1,52 @@
+{
+  "name": "Bunds Pizza & Mam Salad — Pesan Online Anti-Antre",
+  "short_name": "Bunds Pizza",
+  "description": "Pesan online pizza homemade 24 cm berkeju lumer & Mam Salad buah segar tanpa antre lama di Krian, Sidoarjo.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1B110C",
+  "theme_color": "#C63D24",
+  "lang": "id-ID",
+  "categories": ["food", "shopping", "lifestyle"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/logo-bunds.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pesan Anti-Antre",
+      "short_name": "Anti-Antre",
+      "url": "./index.html#pesan-online",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Katalog 22 Menu",
+      "short_name": "Menu",
+      "url": "./index.html#menu",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Pinggiran Extra Bite",
+      "short_name": "Extra Bite",
+      "url": "./index.html#extra-bite",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
