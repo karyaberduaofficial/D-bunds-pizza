@@ -1068,19 +1068,54 @@
     </form>
   </dialog>
 
-  <!-- MODAL B: Role Operational Workspace Dashboard (Mockup 3 Right!) -->
-  <dialog id="workspace-dialog" class="modal-dialog modal-wide" closedby="any" aria-labelledby="workspace-title">
-    <div class="dialog-header ws-header">
-      <div>
-        <p class="dialog-eyebrow" id="ws-role-eyebrow">Dashboard Operasional</p>
-        <h1 id="workspace-title">Bunds Pizza &amp; Mam Salad</h1>
-      </div>
-      <div class="ws-header-right">
-        <button type="button" class="btn-chip-ghost" id="ws-switch-role-btn">Ganti Role</button>
-        <button type="button" class="btn-icon-close" id="close-workspace" aria-label="Tutup dashboard">&times;</button>
+  <!-- MODAL B: Full-Screen Role Operational Portal (AppShell: Sidebar Hak Akses + Multi-Tab Workspace) -->
+  <dialog id="workspace-dialog" class="modal-dialog modal-fullscreen" closedby="any" aria-labelledby="workspace-title">
+    <div class="portal-shell">
+      <aside class="portal-sidebar" aria-label="Menu modul dan hak akses role">
+        <div class="portal-brand">
+          <img src="assets/logo-bunds.svg" alt="" width="34" height="34">
+          <div>
+            <strong>Bunds Pizza Portal</strong>
+            <span id="ws-role-eyebrow">Mode Demo Aktif</span>
+          </div>
+        </div>
+
+        <div class="portal-role-card">
+          <span class="portal-role-pill" id="ws-sidebar-role-badge">Dapur KDS</span>
+          <strong id="ws-sidebar-role-name">Dapur (KDS Oven)</strong>
+          <small id="ws-sidebar-role-email">dapur@bundspizza.demo</small>
+        </div>
+
+        <div class="portal-nav-label">Hak Akses Modul Role Ini</div>
+        <nav class="portal-nav" id="ws-sidebar-nav" aria-label="Modul yang dapat diakses role aktif"></nav>
+
+        <div class="portal-nav-label">Pindah Cepat Role Demo (1-Klik)</div>
+        <div class="portal-quick-roles" id="ws-quick-roles" role="group" aria-label="Pindah cepat antar 5 role demo"></div>
+
+        <div class="portal-sidebar-foot">
+          <button type="button" class="btn btn-secondary btn-sm btn-full" id="ws-switch-role-btn">Form Login Mode Demo</button>
+          <button type="button" class="btn-text-danger" id="ws-logout-btn">Keluar Sesi Role</button>
+        </div>
+      </aside>
+
+      <div class="portal-main">
+        <header class="portal-topbar">
+          <div class="portal-topbar-left">
+            <h1 id="workspace-title" tabindex="-1">Dashboard Operasional</h1>
+            <p id="ws-topbar-sub" class="portal-topbar-sub">Semua perubahan tersinkron langsung ke halaman pelanggan &amp; antar tab browser.</p>
+          </div>
+          <div class="portal-topbar-right">
+            <span class="portal-perm-chip" id="ws-perm-summary">Akses Aktif</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="close-workspace">&larr; Kembali ke Toko</button>
+          </div>
+        </header>
+
+        <!-- Mobile Horizontal Module Tabs (visible on < 920px) -->
+        <nav class="portal-mobile-tabs" id="ws-mobile-tabs" aria-label="Navigasi modul role seluler"></nav>
+
+        <div class="portal-content" id="workspace-body"></div>
       </div>
     </div>
-    <div class="dialog-body ws-body" id="workspace-body"></div>
   </dialog>
 
   <!-- MODAL C: PWA Install Instructions -->

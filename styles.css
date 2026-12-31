@@ -2243,6 +2243,518 @@ dialog.modal-dialog {
 }
 dialog.modal-wide { width: min(100% - 1.25rem, 940px); }
 dialog.modal-ticket { width: min(100% - 1.25rem, 450px); }
+
+/* TRUE FULL-SCREEN ROLE PORTAL (100vw x 100dvh, Clean Operational AppShell Mode A) */
+dialog.modal-fullscreen {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-canvas);
+  box-shadow: none;
+}
+
+dialog.modal-fullscreen::backdrop {
+  background: var(--bg-canvas);
+  backdrop-filter: none;
+}
+
+.portal-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+@media (min-width: 960px) {
+  .portal-shell {
+    grid-template-columns: 276px minmax(0, 1fr);
+  }
+}
+
+.portal-sidebar {
+  display: none;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.15rem 1rem;
+  background: #ffffff;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+@media (min-width: 960px) {
+  .portal-sidebar {
+    display: flex;
+  }
+}
+
+.portal-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.portal-brand strong {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.15;
+}
+
+.portal-brand span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--fresh);
+  font-weight: 700;
+}
+
+.portal-role-card {
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+}
+
+.portal-role-pill {
+  display: inline-block;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+}
+
+.portal-role-card strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.portal-role-card small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  word-break: break-all;
+}
+
+.portal-nav-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-muted);
+  margin-top: 0.2rem;
+}
+
+.portal-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.portal-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.portal-nav-btn:hover {
+  background: var(--bg-canvas);
+}
+
+.portal-nav-btn.is-active {
+  background: var(--accent-tint);
+  border-color: rgba(214, 40, 40, 0.24);
+  color: var(--accent-hover);
+  font-weight: 800;
+}
+
+.portal-nav-badge {
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-nav-btn.is-active .portal-nav-badge {
+  background: var(--accent);
+  color: #fff;
+}
+
+.portal-quick-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.portal-qrole-btn {
+  min-height: 32px;
+  padding: 0.22rem 0.62rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.portal-qrole-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.portal-qrole-btn.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.portal-sidebar-foot {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.portal-main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.portal-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.9rem clamp(1rem, 2.5vw, 2rem);
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+
+.portal-topbar-left h1 {
+  font-size: clamp(1.18rem, 1rem + 0.6vw, 1.5rem);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.portal-topbar-left h1:focus {
+  outline: none;
+}
+
+.portal-topbar-sub {
+  margin: 0.18rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.portal-topbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.portal-perm-chip {
+  padding: 0.3rem 0.72rem;
+  border-radius: var(--radius-pill);
+  background: var(--fresh-tint);
+  color: var(--fresh);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.portal-mobile-tabs {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
+}
+
+.portal-mobile-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .portal-mobile-tabs {
+    display: none;
+  }
+}
+
+.portal-mtab {
+  flex: none;
+  min-height: 36px;
+  padding: 0.3rem 0.78rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.portal-mtab.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.portal-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: clamp(1rem, 2.2vw, 1.85rem) clamp(1rem, 2.5vw, 2rem) 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Mobile Quick Role Switcher Bar inside content (visible on < 960px) */
+.portal-mobile-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 1px solid var(--border);
+}
+
+@media (min-width: 960px) {
+  .portal-mobile-roles {
+    display: none;
+  }
+}
+
+/* Full-Screen KDS 3-Column Kanban Board */
+.kds-kanban-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .kds-kanban-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.kds-col {
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.kds-col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+/* Permission Access Banner & RBAC Matrix */
+.rbac-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 820px) {
+  .rbac-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.rbac-card {
+  padding: 1.15rem;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 1px solid var(--border);
+}
+
+.rbac-card h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.96rem;
+}
+
+.rbac-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+  font-size: 0.85rem;
+}
+
+.rbac-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.5rem 0.68rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+}
+
+.rbac-list li.is-allowed {
+  background: var(--fresh-tint);
+  color: var(--fresh-dark);
+}
+
+.rbac-list li.is-denied {
+  background: #f5f2ee;
+  color: var(--ink-muted);
+}
+
+.rbac-matrix-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  background: #ffffff;
+}
+
+.rbac-matrix-table th,
+.rbac-matrix-table td {
+  padding: 0.72rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.rbac-matrix-table th:first-child,
+.rbac-matrix-table td:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+
+.rbac-matrix-table th {
+  background: var(--bg-canvas);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.rbac-matrix-table th.is-current-col,
+.rbac-matrix-table td.is-current-col {
+  background: var(--accent-tint);
+  font-weight: 800;
+}
+
+/* Full-Width 2-Column & Grid Helpers inside Full-Screen Portal */
+.portal-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+@media (min-width: 860px) {
+  .portal-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.portal-card {
+  padding: 1.2rem;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.portal-card h2 {
+  font-size: 1.02rem;
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stock-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+}
+
+@media (min-width: 760px) {
+  .stock-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pos-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.65rem;
+}
+
+.pos-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.72rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  text-align: left;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.pos-tile:hover {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.pos-tile strong { font-size: 0.82rem; line-height: 1.25; }
+.pos-tile span { font-size: 0.78rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
 dialog.modal-dialog[open] { display: flex; flex-direction: column; }
 dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop { background: rgba(20, 12, 8, 0.56); backdrop-filter: blur(4px); overflow: hidden; overscroll-behavior: contain; }

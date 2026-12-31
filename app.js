@@ -614,7 +614,10 @@ const state = {
 
   stamps: 4, // Starts at 4/5 like Mockup 2 so next online order immediately unlocks a free Mam Salad!
   currentRole: null,
-  selectedLoginRole: 'dapur'
+  selectedLoginRole: 'dapur',
+  activeWorkspaceTab: null,
+  kasirSearch: '',
+  posDraft: []
 };
 
 const formatRupiah = (amount) => 'Rp' + Math.round(amount).toLocaleString('id-ID');
@@ -2434,8 +2437,54 @@ function renderOrdersHistory() {
 }
 
 // =========================================================================
-// 13. 5-ROLE DEMO AUTO-FILL LOGIN & LIVE OPERATIONAL WORKSPACE (Mockup 3)
+// 13. FULL-SCREEN 5-ROLE OPERATIONAL PORTAL & RBAC ACCESS MATRIX
 // =========================================================================
+const RBAC_MATRIX = [
+  { feature: 'Pesan Online, Kunci Slot & Tiket QR', pelanggan: true, kasir: true, dapur: false, kurir: false, owner: true },
+  { feature: 'Kartu Stempel 5× & Klaim Hadiah Member', pelanggan: true, kasir: false, dapur: false, kurir: false, owner: true },
+  { feature: 'Verifikasi Tiket QR & Konfirmasi Pembayaran', pelanggan: false, kasir: true, dapur: false, kurir: false, owner: true },
+  { feature: 'Input Pesanan Walk-In (POS) & Struk 80mm', pelanggan: false, kasir: true, dapur: false, kurir: false, owner: true },
+  { feature: 'Papan KDS Oven & Ubah Tahap Panggang', pelanggan: false, kasir: false, dapur: true, kurir: false, owner: true },
+  { feature: 'Kontrol Beban Antrean Oven Live (0–12 Loyang)', pelanggan: false, kasir: false, dapur: true, kurir: false, owner: true },
+  { feature: 'Kelola Stok Menu Habis (Sold Out Real-Time)', pelanggan: false, kasir: true, dapur: true, kurir: false, owner: true },
+  { feature: 'Dispatch Pengantaran Kurir Lokal (Maps & Status)', pelanggan: false, kasir: false, dapur: false, kurir: true, owner: true },
+  { feature: 'Update Titik Lokasi & Sisa Adonan Mobil OTR', pelanggan: false, kasir: false, dapur: false, kurir: true, owner: true },
+  { feature: 'Analitik Omzet, Tutup Darurat Outlet, HPP & CSV', pelanggan: false, kasir: false, dapur: false, kurir: false, owner: true }
+];
+
+const ROLE_MODULES = {
+  pelanggan: [
+    { id: 'overview', label: '🏠 Ringkasan & Stempel 5×' },
+    { id: 'ticket', label: '🎫 Tiket QR & Live Tracker' },
+    { id: 'history', label: '♥ Favorit & Riwayat Order' },
+    { id: 'permissions', label: '🔐 Hak Akses Role Member' }
+  ],
+  kasir: [
+    { id: 'verify', label: '🧾 Verifikasi QR & Bayar' },
+    { id: 'pos', label: '⚡ Kasir Walk-In (POS)' },
+    { id: 'stock', label: '📦 Kontrol Stok 22 Menu' },
+    { id: 'permissions', label: '🔐 Hak Akses Role Kasir' }
+  ],
+  dapur: [
+    { id: 'kanban', label: '🔥 Layar KDS Oven (Kanban)' },
+    { id: 'oven', label: '⏱ Beban & Kapasitas Oven' },
+    { id: 'stock', label: '📦 Stok Bahan & Menu' },
+    { id: 'permissions', label: '🔐 Hak Akses Role Dapur' }
+  ],
+  kurir: [
+    { id: 'delivery', label: '🛵 Antrean Pengantaran' },
+    { id: 'otr', label: '🚐 Radar & Jadwal Mobil OTR' },
+    { id: 'zones', label: '🗺️ Zona & Tarif Ongkir Krian' },
+    { id: 'permissions', label: '🔐 Hak Akses Role Kurir OTR' }
+  ],
+  owner: [
+    { id: 'analytics', label: '📊 Analitik Omzet & Laporan' },
+    { id: 'controls', label: '🎛️ Kontrol Outlet & Stok' },
+    { id: 'hpp', label: '🧮 Kalkulator HPP & Margin' },
+    { id: 'permissions', label: '🔐 Matriks RBAC 5 Role' }
+  ]
+};
+
 function selectDemoLoginRole(roleKey, showAutofillBadges = true) {
   const role = DEMO_ROLES[roleKey] || DEMO_ROLES.dapur;
   state.selectedLoginRole = role.key;
@@ -2459,6 +2508,15 @@ function selectDemoLoginRole(roleKey, showAutofillBadges = true) {
 function openDemoLoginModal(preferredRole = null) {
   selectDemoLoginRole(preferredRole || state.currentRole || 'dapur', true);
   document.getElementById('login-dialog')?.showModal();
+}
+
+function switchActiveDemoRole(roleKey) {
+  if (!DEMO_ROLES[roleKey]) return;
+  state.currentRole = roleKey;
+  state.activeWorkspaceTab = ROLE_MODULES[roleKey][0].id;
+  safeStorageSet(STORAGE_KEYS.role, state.currentRole);
+  updateRoleHeaderAndBar();
+  renderWorkspaceContent();
 }
 
 function updateRoleHeaderAndBar() {
@@ -2520,276 +2578,674 @@ function exportOwnerDailyCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function renderStockChecklistHtml() {
-  return MENU_ITEMS.map((m) => {
+function renderStockGridHtml() {
+  return `<div class="stock-grid-2">${MENU_ITEMS.map((m) => {
     const isOut = state.soldOutIds.includes(m.id);
     return `
       <div class="stock-item-row">
-        <span><strong>${escapeHtml(m.name)}</strong> · ${formatRupiah(m.price)}</span>
+        <span><strong>${escapeHtml(m.name)}</strong><br><small style="color:var(--ink-muted)">${escapeHtml(m.category.toUpperCase())} · ${formatRupiah(m.price)}</small></span>
         <button type="button" class="stock-toggle-btn ${isOut ? 'is-out' : 'is-available'}" data-toggle-stock="${m.id}">
           ${isOut ? 'Habis (Aktifkan)' : 'Tersedia ✓'}
         </button>
       </div>
     `;
-  }).join('');
+  }).join('')}</div>`;
+}
+
+function renderRolePermissionTabHtml(roleKey) {
+  const role = DEMO_ROLES[roleKey];
+  const allowed = RBAC_MATRIX.filter((r) => r[roleKey]);
+  const denied = RBAC_MATRIX.filter((r) => !r[roleKey]);
+  const roleKeys = ['pelanggan', 'kasir', 'dapur', 'kurir', 'owner'];
+
+  return `
+    <div class="rbac-grid">
+      <section class="rbac-card">
+        <h3>✅ Fitur yang Boleh Diakses — ${escapeHtml(role.label)} (${allowed.length})</h3>
+        <ul class="rbac-list">
+          ${allowed.map((r) => `<li class="is-allowed"><span>✅</span><span>${escapeHtml(r.feature)}</span></li>`).join('')}
+        </ul>
+      </section>
+      <section class="rbac-card">
+        <h3>🔒 Fitur Terbatas / Diblokir untuk Role Ini (${denied.length})</h3>
+        ${denied.length ? `<ul class="rbac-list">${denied.map((r) => `<li class="is-denied"><span>🔒</span><span>${escapeHtml(r.feature)}</span></li>`).join('')}</ul>` : '<p class="dialog-desc"><strong>Akses Penuh (Superadmin UMKM):</strong> Owner memiliki hak kontrol atas seluruh modul operasional, stok, antrean, OTR, dan keuangan.</p>'}
+      </section>
+    </div>
+
+    <section class="portal-card">
+      <h2>📋 Matriks Perbandingan Hak Akses 5 Role (RBAC)</h2>
+      <p class="dialog-desc">Kolom bertanda merah menunjukkan hak akses role yang sedang aktif saat ini. Klik tombol pindah cepat di sidebar untuk mencoba role lain.</p>
+      <div class="table-scroll">
+        <table class="rbac-matrix-table">
+          <thead>
+            <tr>
+              <th>Modul / Fitur Sistem</th>
+              ${roleKeys.map((k) => `<th class="${k === roleKey ? 'is-current-col' : ''}">${escapeHtml(DEMO_ROLES[k].shortLabel)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${RBAC_MATRIX.map((row) => `
+              <tr>
+                <td>${escapeHtml(row.feature)}</td>
+                ${roleKeys.map((k) => `<td class="${k === roleKey ? 'is-current-col' : ''}">${row[k] ? '✅' : '—'}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function getModuleBadgeCount(roleKey, modId) {
+  if (modId === 'kanban' || modId === 'verify') return String(state.kdsTickets.length);
+  if (modId === 'delivery') return String(state.kdsTickets.filter((t) => t.method.includes('Kurir')).length);
+  if (modId === 'stock' || modId === 'controls') return state.soldOutIds.length ? `${state.soldOutIds.length} habis` : '22 ok';
+  if (modId === 'overview' && roleKey === 'pelanggan') return `${state.stamps}/5`;
+  if (modId === 'permissions') return `${RBAC_MATRIX.filter((r) => r[roleKey]).length}/10`;
+  return '';
 }
 
 function renderWorkspaceContent() {
   const roleKey = state.currentRole;
   const body = document.getElementById('workspace-body');
-  const eyebrow = document.getElementById('ws-role-eyebrow');
-  const title = document.getElementById('workspace-title');
   if (!body || !roleKey || !DEMO_ROLES[roleKey]) return;
 
   const role = DEMO_ROLES[roleKey];
-  if (eyebrow) eyebrow.textContent = `Mode Demo Aktif · ${role.email}`;
-  if (title) title.textContent = `Dashboard ${role.label}`;
+  const modules = ROLE_MODULES[roleKey] || [];
+  if (!modules.some((m) => m.id === state.activeWorkspaceTab)) {
+    state.activeWorkspaceTab = modules[0]?.id || 'permissions';
+  }
+  const activeTab = state.activeWorkspaceTab;
+  const activeMod = modules.find((m) => m.id === activeTab) || modules[0];
 
+  // Update Sidebar & Topbar metadata
+  const allowedCount = RBAC_MATRIX.filter((r) => r[roleKey]).length;
+  const eyebrow = document.getElementById('ws-role-eyebrow');
+  const sideBadge = document.getElementById('ws-sidebar-role-badge');
+  const sideName = document.getElementById('ws-sidebar-role-name');
+  const sideEmail = document.getElementById('ws-sidebar-role-email');
+  const titleEl = document.getElementById('workspace-title');
+  const subEl = document.getElementById('ws-topbar-sub');
+  const permEl = document.getElementById('ws-perm-summary');
+
+  if (eyebrow) eyebrow.textContent = 'Portal Operasional Full-Screen';
+  if (sideBadge) sideBadge.textContent = role.shortLabel;
+  if (sideName) sideName.textContent = role.label;
+  if (sideEmail) sideEmail.textContent = role.email;
+  if (titleEl) titleEl.textContent = `${role.label} — ${activeMod.label.replace(/^[^\w]+/, '')}`;
+  if (subEl) subEl.textContent = role.desc;
+  if (permEl) permEl.textContent = `Hak Akses: ${allowedCount}/10 Fitur Aktif`;
+
+  // Render Sidebar Navigation & Mobile Horizontal Tabs
+  const sideNav = document.getElementById('ws-sidebar-nav');
+  const mobileTabs = document.getElementById('ws-mobile-tabs');
+  if (sideNav) {
+    sideNav.innerHTML = modules.map((m) => {
+      const badge = getModuleBadgeCount(roleKey, m.id);
+      return `
+        <button type="button" class="portal-nav-btn ${m.id === activeTab ? 'is-active' : ''}" data-ws-tab="${m.id}">
+          <span>${escapeHtml(m.label)}</span>
+          ${badge ? `<span class="portal-nav-badge">${escapeHtml(badge)}</span>` : ''}
+        </button>
+      `;
+    }).join('');
+    for (const btn of sideNav.querySelectorAll('[data-ws-tab]')) {
+      btn.addEventListener('click', () => { state.activeWorkspaceTab = btn.dataset.wsTab; renderWorkspaceContent(); });
+    }
+  }
+  if (mobileTabs) {
+    mobileTabs.innerHTML = modules.map((m) => `<button type="button" class="portal-mtab ${m.id === activeTab ? 'is-active' : ''}" data-ws-tab="${m.id}">${escapeHtml(m.label)}</button>`).join('');
+    for (const btn of mobileTabs.querySelectorAll('[data-ws-tab]')) {
+      btn.addEventListener('click', () => { state.activeWorkspaceTab = btn.dataset.wsTab; renderWorkspaceContent(); });
+    }
+  }
+
+  // Render Quick 5-Role Switcher in Sidebar
+  const quickRoles = document.getElementById('ws-quick-roles');
+  if (quickRoles) {
+    quickRoles.innerHTML = Object.values(DEMO_ROLES).map((r) => `<button type="button" class="portal-qrole-btn ${r.key === roleKey ? 'is-active' : ''}" data-quick-role="${r.key}">${escapeHtml(r.shortLabel)}</button>`).join('');
+    for (const btn of quickRoles.querySelectorAll('[data-quick-role]')) {
+      btn.addEventListener('click', () => switchActiveDemoRole(btn.dataset.quickRole));
+    }
+  }
+
+  const mobileRoleStripHtml = `
+    <div class="portal-mobile-roles" aria-label="Pindah cepat role demo">
+      <strong style="font-size:0.74rem;margin-right:0.25rem;">Pindah Role:</strong>
+      ${Object.values(DEMO_ROLES).map((r) => `<button type="button" class="portal-qrole-btn ${r.key === roleKey ? 'is-active' : ''}" data-mobile-quick-role="${r.key}">${escapeHtml(r.shortLabel)}</button>`).join('')}
+    </div>
+  `;
+
+  // Shared Permissions Tab across all 5 roles
+  if (activeTab === 'permissions') {
+    body.innerHTML = mobileRoleStripHtml + renderRolePermissionTabHtml(roleKey);
+    for (const btn of body.querySelectorAll('[data-mobile-quick-role]')) btn.addEventListener('click', () => switchActiveDemoRole(btn.dataset.mobileQuickRole));
+    return;
+  }
+
+  // -------------------- ROLE 1: PELANGGAN (MEMBER) --------------------
   if (roleKey === 'pelanggan') {
     const favItems = MENU_ITEMS.filter((m) => state.favorites.includes(m.id));
-    body.innerHTML = `
-      <div class="ws-kpi-grid">
-        <div class="ws-kpi"><span>Stempel Loyalitas</span><strong class="tabular">${state.stamps} / 5</strong><small>${state.stamps >= 5 ? 'Siap Klaim Gratis!' : `${5 - state.stamps} pesanan lagi`}</small></div>
-        <div class="ws-kpi"><span>Tiket Antrean Aktif</span><strong>${state.activeTicket ? escapeHtml(state.activeTicket.ticketNo) : 'Belum Ada'}</strong><small>${state.activeTicket ? escapeHtml(KDS_STEP_LABELS[state.activeTicket.step]) : 'Kunci dari halaman utama'}</small></div>
-        <div class="ws-kpi"><span>Menu Favorit</span><strong class="tabular">${favItems.length}</strong><small>Tersimpan di PWA</small></div>
-        <div class="ws-kpi"><span>Riwayat Pesanan</span><strong class="tabular">${state.orders.length}</strong><small>Pesan ulang 1 klik</small></div>
-      </div>
-      <div class="ws-cols">
-        <section class="ws-panel">
-          <h2>🎫 Kartu Stempel &amp; Tiket Aktif</h2>
-          <p class="dialog-desc">Setiap pesanan online yang kamu kunci otomatis menambah +1 stempel menuju hadiah <strong>Mam Salad Buah Cup / Sinom Gratis</strong>.</p>
-          <div class="owner-action-row">
-            <button type="button" class="btn btn-primary btn-sm" id="ws-claim-stamp-btn" ${state.stamps < 5 ? 'disabled' : ''}>${state.stamps >= 5 ? '🎁 Klaim Mam Salad Gratis!' : `Butuh ${5 - state.stamps} Stempel Lagi`}</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="ws-open-active-ticket" ${state.activeTicket ? '' : 'disabled'}>Buka Tiket QR</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="ws-open-orders-history">Riwayat (${state.orders.length})</button>
-          </div>
+    if (activeTab === 'overview') {
+      body.innerHTML = mobileRoleStripHtml + `
+        <div class="ws-kpi-grid">
+          <div class="ws-kpi"><span>Stempel Loyalitas</span><strong class="tabular">${state.stamps} / 5</strong><small>${state.stamps >= 5 ? 'Siap Klaim Gratis!' : `${5 - state.stamps} pesanan online lagi`}</small></div>
+          <div class="ws-kpi"><span>Tiket Antrean Aktif</span><strong>${state.activeTicket ? escapeHtml(state.activeTicket.ticketNo) : 'Belum Ada'}</strong><small>${state.activeTicket ? escapeHtml(KDS_STEP_LABELS[state.activeTicket.step]) : 'Kunci slot di toko'}</small></div>
+          <div class="ws-kpi"><span>Menu Favorit</span><strong class="tabular">${favItems.length} Menu</strong><small>Tersimpan di PWA</small></div>
+          <div class="ws-kpi"><span>Riwayat Pesanan</span><strong class="tabular">${state.orders.length} Transaksi</strong><small>Bisa pesan ulang 1 klik</small></div>
+        </div>
+        <div class="portal-grid-2">
+          <section class="portal-card">
+            <h2>🎁 Kartu Stempel Member (5× Online Gratis Mam Salad / Sinom)</h2>
+            <div class="sc-loyalty-card">
+              <div class="sc-loyalty-head"><strong>Progres Stempel Digitalmu</strong><span class="tabular">${state.stamps}/5 Stempel</span></div>
+              <div class="sc-stamps-row">${[1, 2, 3, 4, 5].map((n) => `<div class="sc-stamp-circle ${n <= state.stamps ? 'is-filled' : ''}">${n <= state.stamps ? '✓' : n}</div>`).join('')}</div>
+            </div>
+            <div class="owner-action-row">
+              <button type="button" class="btn btn-primary btn-sm" id="ws-claim-stamp-btn" ${state.stamps < 5 ? 'disabled' : ''}>${state.stamps >= 5 ? '🎁 Klaim Mam Salad Cup Gratis!' : `Butuh ${5 - state.stamps} Stempel Lagi`}</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="ws-back-shop-btn">Pesan Menu di Toko &rarr;</button>
+            </div>
+          </section>
+          <section class="portal-card">
+            <h2>🏷️ Voucher Aktif Khusus Member Web PWA</h2>
+            <div class="stock-item-row"><span><strong>DUETSEGAR</strong> · Hemat Rp8.000 (Pizza + Mam Salad)</span><button type="button" class="btn-chip-sm" data-ws-voucher="DUETSEGAR">Pakai</button></div>
+            <div class="stock-item-row"><span><strong>RAMERAME10</strong> · Diskon 10% (Min. Rp120rb)</span><button type="button" class="btn-chip-sm" data-ws-voucher="RAMERAME10">Pakai</button></div>
+            <div class="stock-item-row"><span><strong>AMBILHEMAT</strong> · Hemat Rp5.000 (Ambil Ruko A3)</span><button type="button" class="btn-chip-sm" data-ws-voucher="AMBILHEMAT">Pakai</button></div>
+          </section>
+        </div>
+      `;
+      body.querySelector('#ws-claim-stamp-btn')?.addEventListener('click', () => { claimLoyaltyReward(); document.getElementById('workspace-dialog')?.close(); });
+      body.querySelector('#ws-back-shop-btn')?.addEventListener('click', () => { document.getElementById('workspace-dialog')?.close(); document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth' }); });
+      for (const b of body.querySelectorAll('[data-ws-voucher]')) {
+        b.addEventListener('click', () => {
+          state.appliedVoucher = b.dataset.wsVoucher;
+          const vi = document.getElementById('voucher-input');
+          if (vi) vi.value = state.appliedVoucher;
+          syncCartUI();
+          b.textContent = 'Aktif ✓';
+        });
+      }
+    } else if (activeTab === 'ticket') {
+      const t = state.activeTicket;
+      body.innerHTML = mobileRoleStripHtml + (t ? `
+        <div class="portal-grid-2">
+          <section class="portal-card">
+            <h2>🎫 Status Live Tiket ${escapeHtml(t.ticketNo)}</h2>
+            <p class="dialog-desc">${escapeHtml(t.method)} · Slot ${escapeHtml(t.slotLabel)} · Siap ~${escapeHtml(t.readyClock)} WIB</p>
+            <ol class="ticket-tracker">
+              ${KDS_STEP_LABELS.map((lbl, idx) => `<li class="${t.step >= 3 ? (idx === 3 ? 'is-ready-final' : 'is-done') : (idx < t.step ? 'is-done' : (idx === t.step ? 'is-active' : ''))}"><span class="step-num">${idx + 1}</span><div><strong>${idx + 1}. ${escapeHtml(lbl)}</strong></div></li>`).join('')}
+            </ol>
+            <div class="owner-action-row">
+              <button type="button" class="btn btn-primary btn-sm" id="ws-ticket-wa">Kirim Konfirmasi WA</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="ws-ticket-print">Cetak Struk 80mm</button>
+            </div>
+          </section>
+          <section class="portal-card" style="align-items:center;text-align:center;">
+            <h2>Kode QR Pengambilan Tanpa Antre</h2>
+            <div class="qr-svg-wrap">${generateTicketQrSvg(`${t.ticketNo}|${t.customerName}|${t.total}`)}</div>
+            <p class="qr-caption"><strong>Tunjukkan QR ini di Kasir Ruko Mandiri A3</strong></p>
+            <p class="qr-meta">${escapeHtml(t.customerName)} · ${formatRupiah(t.total)} (${escapeHtml(t.payment)})</p>
+          </section>
+        </div>
+      ` : `
+        <section class="portal-card">
+          <h2>🎫 Belum Ada Tiket Antrean Aktif</h2>
+          <p class="dialog-desc">Kunci pesanan online dari halaman toko untuk mendapatkan nomor tiket <code>#BP-xxx</code> dan QR Pickup tanpa antre.</p>
+          <div><button type="button" class="btn btn-primary btn-sm" id="ws-go-order">Kunci Antrean Sekarang &rarr;</button></div>
         </section>
-        <section class="ws-panel">
-          <h2>♥ Menu Favoritmu</h2>
-          ${favItems.length ? favItems.map((m) => `<div class="stock-item-row"><span><strong>${escapeHtml(m.name)}</strong> · ${formatRupiah(m.price)}</span><button type="button" class="btn-chip-sm" data-ws-quick-add="${m.id}">+ Keranjang</button></div>`).join('') : '<p class="dialog-desc">Belum ada favorit. Klik ikon hati ♡ di kartu menu untuk menyimpan.</p>'}
-        </section>
-      </div>
-    `;
-    body.querySelector('#ws-claim-stamp-btn')?.addEventListener('click', () => { claimLoyaltyReward(); document.getElementById('workspace-dialog')?.close(); });
-    body.querySelector('#ws-open-active-ticket')?.addEventListener('click', () => { document.getElementById('workspace-dialog')?.close(); renderActiveTicketUI(); document.getElementById('ticket-dialog')?.showModal(); });
-    body.querySelector('#ws-open-orders-history')?.addEventListener('click', () => { document.getElementById('workspace-dialog')?.close(); document.getElementById('orders-dialog')?.showModal(); });
-    for (const b of body.querySelectorAll('[data-ws-quick-add]')) {
-      b.addEventListener('click', () => {
-        const item = MENU_ITEMS.find((m) => m.id === b.dataset.wsQuickAdd);
-        if (item) { addToCart({ id: item.id, name: item.name, unitPrice: item.price, qty: 1 }); b.textContent = 'Ditambah ✓'; }
-      });
+      `);
+      body.querySelector('#ws-ticket-wa')?.addEventListener('click', () => window.open(`https://wa.me/${STORE_WA_NUMBER}?text=${encodeURIComponent(buildTicketWhatsAppText(t))}`, '_blank', 'noopener,noreferrer'));
+      body.querySelector('#ws-ticket-print')?.addEventListener('click', () => printThermalReceipt(t));
+      body.querySelector('#ws-go-order')?.addEventListener('click', () => { document.getElementById('workspace-dialog')?.close(); document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth' }); });
+    } else {
+      body.innerHTML = mobileRoleStripHtml + `
+        <div class="portal-grid-2">
+          <section class="portal-card">
+            <h2>♥ Menu Favorit Tersimpan (${favItems.length})</h2>
+            ${favItems.length ? favItems.map((m) => `<div class="stock-item-row"><span><strong>${escapeHtml(m.name)}</strong> · ${formatRupiah(m.price)}</span><button type="button" class="btn-chip-sm" data-ws-quick-add="${m.id}">+ Keranjang</button></div>`).join('') : '<p class="dialog-desc">Belum ada favorit. Klik ikon ♡ pada kartu menu di halaman utama.</p>'}
+          </section>
+          <section class="portal-card">
+            <h2>📜 Riwayat Pesanan (${state.orders.length})</h2>
+            ${state.orders.length ? state.orders.map((o) => `
+              <div class="kds-card step-3">
+                <div class="kds-card-top"><strong>${escapeHtml(o.orderNo)}</strong><span class="otr-pill">${escapeHtml(o.slotLabel)}</span></div>
+                <p class="kds-items">${o.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}`).join(' · ')} — <strong>${formatRupiah(o.total)}</strong></p>
+                <div class="kds-card-foot"><small>${escapeHtml(o.date)}</small><button type="button" class="btn-chip-sm" data-ws-reorder="${escapeHtml(o.orderNo)}">Pesan Ulang 1-Klik</button></div>
+              </div>
+            `).join('') : '<p class="dialog-desc">Belum ada riwayat pesanan tersimpan di perangkat ini.</p>'}
+          </section>
+        </div>
+      `;
+      for (const b of body.querySelectorAll('[data-ws-quick-add]')) b.addEventListener('click', () => { const item = MENU_ITEMS.find((m) => m.id === b.dataset.wsQuickAdd); if (item) { addToCart({ id: item.id, name: item.name, unitPrice: item.price, qty: 1 }); b.textContent = 'Ditambah ✓'; } });
+      for (const b of body.querySelectorAll('[data-ws-reorder]')) b.addEventListener('click', () => { const ord = state.orders.find((o) => o.orderNo === b.dataset.wsReorder); if (ord) { for (const it of ord.items) addToCart(it); document.getElementById('workspace-dialog')?.close(); document.getElementById('cart-dialog')?.showModal(); } });
     }
+    for (const btn of body.querySelectorAll('[data-mobile-quick-role]')) btn.addEventListener('click', () => switchActiveDemoRole(btn.dataset.mobileQuickRole));
     return;
   }
 
-  if (roleKey === 'dapur') {
-    const activeCount = state.kdsTickets.filter((t) => t.step < 3).length;
-    const readyCount = state.kdsTickets.filter((t) => t.step >= 3).length;
-    body.innerHTML = `
-      <div class="ws-kpi-grid">
-        <div class="ws-kpi"><span>Antrean Oven Aktif</span><strong class="tabular">${state.queueLoyang} Loyang</strong><small>Kapasitas 3 loyang/batch</small></div>
-        <div class="ws-kpi"><span>Tiket Diproses</span><strong class="tabular">${activeCount}</strong><small>Sinkron live ke pelanggan</small></div>
-        <div class="ws-kpi"><span>Siap Diambil</span><strong class="tabular">${readyCount}</strong><small>Siap serah terima kasir</small></div>
-      </div>
-      <div class="ws-cols">
-        <section class="ws-panel">
-          <h2>🔥 Antrean Tiket Dapur (KDS)</h2>
-          ${state.kdsTickets.map((t) => {
-            const label = KDS_STEP_LABELS[t.step] || 'Aktif';
-            const nextLabel = t.step < 3 ? `Majukan ke: ${KDS_STEP_LABELS[t.step + 1]} →` : 'Siap Diambil ✓';
-            return `
+  // -------------------- ROLE 2: KASIR OUTLET (POS) --------------------
+  if (roleKey === 'kasir') {
+    const paidCount = state.kdsTickets.filter((t) => t.paid).length;
+    if (activeTab === 'verify') {
+      const q = state.kasirSearch.trim().toLowerCase();
+      const filtered = q ? state.kdsTickets.filter((t) => `${t.ticketNo} ${t.customerName}`.toLowerCase().includes(q)) : state.kdsTickets;
+      body.innerHTML = mobileRoleStripHtml + `
+        <div class="ws-kpi-grid">
+          <div class="ws-kpi"><span>Total Tiket Aktif</span><strong class="tabular">${state.kdsTickets.length}</strong><small>Online PWA &amp; Walk-In</small></div>
+          <div class="ws-kpi"><span>Sudah Lunas</span><strong class="tabular">${paidCount} / ${state.kdsTickets.length}</strong><small>Siap serah terima QR</small></div>
+          <div class="ws-kpi"><span>Siap Diambil Kasir</span><strong class="tabular">${state.kdsTickets.filter((t) => t.step >= 3).length}</strong><small>Update dari Dapur KDS</small></div>
+        </div>
+        <section class="portal-card">
+          <h2>🧾 Verifikasi Nomor Tiket QR &amp; Pembayaran</h2>
+          <div class="form-field"><label for="kasir-search-input">Cari / Scan Nomor Tiket atau Nama Pemesan</label><input type="text" id="kasir-search-input" value="${escapeHtml(state.kasirSearch)}" placeholder="Ketik #BP-046 atau nama pelanggan..."></div>
+          <div class="portal-grid-2">
+            ${filtered.length ? filtered.map((t) => `
               <article class="kds-card step-${t.step}">
-                <div class="kds-card-top"><strong>${escapeHtml(t.ticketNo)} · ${escapeHtml(t.customerName)}</strong><span class="otr-pill">${escapeHtml(label)}</span></div>
-                <p class="kds-items">${t.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}${i.details ? ` (${escapeHtml(i.details)})` : ''}`).join(' · ')}</p>
+                <div class="kds-card-top"><strong>${escapeHtml(t.ticketNo)} · ${escapeHtml(t.customerName)}</strong><span class="otr-pill">${t.paid ? 'LUNAS ✓' : 'BELUM BAYAR'}</span></div>
+                <p class="kds-items">${t.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}`).join(' · ')}</p>
+                <p class="kds-items"><strong>${formatRupiah(t.total)}</strong> · ${escapeHtml(t.payment)} · ${escapeHtml(t.method)}</p>
                 <div class="kds-card-foot">
-                  <small>${escapeHtml(t.method)} · Target ~${escapeHtml(t.readyClock)} WIB</small>
-                  ${t.step < 3 ? `<button type="button" class="btn-chip-sm" data-kds-advance="${escapeHtml(t.ticketNo)}">${escapeHtml(nextLabel)}</button>` : `<button type="button" class="btn-chip-ghost" data-kds-reset="${escapeHtml(t.ticketNo)}">Ulang Demo</button>`}
+                  <small>Dapur: <strong>${escapeHtml(KDS_STEP_LABELS[t.step])}</strong></small>
+                  <div class="order-foot-btns">
+                    <button type="button" class="btn-chip-sm" data-kasir-paid="${escapeHtml(t.ticketNo)}">${t.paid ? 'Tandai Belum' : 'Konfirmasi Lunas'}</button>
+                    <button type="button" class="btn-chip-ghost" data-kasir-print="${escapeHtml(t.ticketNo)}">🖨️ Struk 80mm</button>
+                  </div>
                 </div>
               </article>
-            `;
-          }).join('')}
-        </section>
-        <section class="ws-panel">
-          <h2>⚙️ Kontrol Beban Oven Live</h2>
-          <p class="dialog-desc">Ubah jumlah loyang antre di oven — estimasi di halaman pelanggan berubah seketika.</p>
-          <div class="owner-action-row">
-            <button type="button" class="btn-chip-ghost" id="kds-dec-oven">−1 Loyang</button>
-            <strong class="tabular" style="align-self:center;padding-inline:0.5rem;">${state.queueLoyang} Loyang</strong>
-            <button type="button" class="btn-chip-sm" id="kds-inc-oven">+1 Loyang</button>
+            `).join('') : '<p class="dialog-desc">Tidak ada tiket yang cocok dengan pencarian.</p>'}
           </div>
-          <hr style="border:0;border-top:1px solid var(--border);margin:0.35rem 0;">
-          <h2>📦 Stok Bahan Cepat</h2>
-          <div class="stock-list">${renderStockChecklistHtml()}</div>
         </section>
-      </div>
-    `;
-    for (const b of body.querySelectorAll('[data-kds-advance]')) b.addEventListener('click', () => advanceKdsTicketStep(b.dataset.kdsAdvance, false));
-    for (const b of body.querySelectorAll('[data-kds-reset]')) b.addEventListener('click', () => advanceKdsTicketStep(b.dataset.kdsReset, true));
-    body.querySelector('#kds-dec-oven')?.addEventListener('click', () => { state.queueLoyang = Math.max(0, state.queueLoyang - 1); saveOpsState(); renderQueueAndSlots(); renderWorkspaceContent(); });
-    body.querySelector('#kds-inc-oven')?.addEventListener('click', () => { state.queueLoyang = Math.min(12, state.queueLoyang + 1); saveOpsState(); renderQueueAndSlots(); renderWorkspaceContent(); });
-    for (const b of body.querySelectorAll('[data-toggle-stock]')) b.addEventListener('click', () => toggleMenuStock(b.dataset.toggleStock));
-    return;
-  }
-
-  if (roleKey === 'kasir') {
-    body.innerHTML = `
-      <div class="ws-cols">
-        <section class="ws-panel">
-          <h2>🧾 Verifikasi Tiket QR &amp; Pembayaran</h2>
-          ${state.kdsTickets.map((t) => `
-            <article class="kds-card step-${t.step}">
-              <div class="kds-card-top"><strong>${escapeHtml(t.ticketNo)} · ${escapeHtml(t.customerName)}</strong><span class="otr-pill">${t.paid ? 'LUNAS ✓' : 'Belum Bayar'}</span></div>
-              <p class="kds-items">${t.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}`).join(' · ')} — <strong>${formatRupiah(t.total)}</strong> (${escapeHtml(t.payment)})</p>
-              <div class="kds-card-foot">
-                <small>Status Dapur: ${escapeHtml(KDS_STEP_LABELS[t.step])}</small>
-                <div class="order-foot-btns">
-                  <button type="button" class="btn-chip-sm" data-kasir-paid="${escapeHtml(t.ticketNo)}">${t.paid ? 'Tandai Belum' : 'Konfirmasi Lunas'}</button>
-                  <button type="button" class="btn-chip-ghost" data-kasir-print="${escapeHtml(t.ticketNo)}">Cetak Struk 80mm</button>
-                </div>
+      `;
+      body.querySelector('#kasir-search-input')?.addEventListener('input', (e) => { state.kasirSearch = e.target.value; renderWorkspaceContent(); body.querySelector('#kasir-search-input')?.focus(); });
+      for (const b of body.querySelectorAll('[data-kasir-paid]')) b.addEventListener('click', () => { const t = state.kdsTickets.find((x) => x.ticketNo === b.dataset.kasirPaid); if (t) { t.paid = !t.paid; saveOpsState(); renderWorkspaceContent(); } });
+      for (const b of body.querySelectorAll('[data-kasir-print]')) b.addEventListener('click', () => { const t = state.kdsTickets.find((x) => x.ticketNo === b.dataset.kasirPrint); if (t) printThermalReceipt(t); });
+    } else if (activeTab === 'pos') {
+      const draftTotal = state.posDraft.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      body.innerHTML = mobileRoleStripHtml + `
+        <div class="ws-cols">
+          <section class="portal-card">
+            <h2>⚡ Pilih Menu Cepat Walk-In (Klik untuk Tambah)</h2>
+            <div class="pos-menu-grid">
+              ${MENU_ITEMS.filter((m) => !state.soldOutIds.includes(m.id)).slice(0, 12).map((m) => `
+                <button type="button" class="pos-tile" data-pos-add="${m.id}">
+                  <strong>${escapeHtml(m.name)}</strong>
+                  <span>${formatRupiah(m.price)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+          <section class="portal-card">
+            <h2>🧾 Struk Walk-In Aktif</h2>
+            ${state.posDraft.length ? state.posDraft.map((d, idx) => `
+              <div class="stock-item-row">
+                <span><strong>${d.qty}× ${escapeHtml(d.name)}</strong><br><small>${formatRupiah(d.unitPrice * d.qty)}</small></span>
+                <button type="button" class="btn-chip-ghost" data-pos-rem="${idx}">&minus;</button>
               </div>
-            </article>
-          `).join('')}
+            `).join('') : '<p class="dialog-desc">Klik menu di samping untuk menyusun pesanan Walk-In pelanggan di kasir.</p>'}
+            <form id="kasir-walkin-form" class="sc-form">
+              <div class="form-field"><label for="walkin-name">Nama Pembeli Walk-In *</label><input type="text" id="walkin-name" required placeholder="Mis. Ibu Siti (Walk-In)"></div>
+              <div class="sc-total-row"><span>Total Bayar</span><strong class="tabular">${formatRupiah(draftTotal)}</strong></div>
+              <button type="submit" class="btn btn-primary btn-full" ${state.posDraft.length ? '' : 'disabled'}>Masukkan ke Dapur KDS &amp; Terbitkan Tiket</button>
+            </form>
+          </section>
+        </div>
+      `;
+      for (const b of body.querySelectorAll('[data-pos-add]')) {
+        b.addEventListener('click', () => {
+          const m = MENU_ITEMS.find((x) => x.id === b.dataset.posAdd);
+          if (!m) return;
+          const ex = state.posDraft.find((d) => d.id === m.id);
+          if (ex) ex.qty += 1;
+          else state.posDraft.push({ id: m.id, name: m.name, unitPrice: m.price, qty: 1, details: 'Walk-In Outlet' });
+          renderWorkspaceContent();
+        });
+      }
+      for (const b of body.querySelectorAll('[data-pos-rem]')) {
+        b.addEventListener('click', () => {
+          const idx = Number(b.dataset.posRem);
+          if (state.posDraft[idx].qty > 1) state.posDraft[idx].qty -= 1;
+          else state.posDraft.splice(idx, 1);
+          renderWorkspaceContent();
+        });
+      }
+      body.querySelector('#kasir-walkin-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = body.querySelector('#walkin-name').value.trim();
+        if (!name || !state.posDraft.length) return;
+        const ticketNo = `#BP-${String(48 + state.kdsTickets.length).padStart(3, '0')}`;
+        const readyEpoch = Date.now() + 20 * 60000;
+        const total = state.posDraft.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+        state.kdsTickets.unshift({ ticketNo, customerName: `${name} (Walk-In)`, method: 'Walk-In Kasir Ruko A3', payment: 'Tunai Kasir', paid: true, slotLabel: 'Walk-In', readyClock: formatClockFromEpoch(readyEpoch), readyEpoch, estimatedMins: 20, step: 1, subtotal: total, discount: 0, voucherCode: '', total, items: [...state.posDraft] });
+        state.queueLoyang = Math.min(12, state.queueLoyang + 1);
+        state.posDraft = [];
+        saveOpsState();
+        renderQueueAndSlots();
+        state.activeWorkspaceTab = 'verify';
+        renderWorkspaceContent();
+      });
+    } else {
+      body.innerHTML = mobileRoleStripHtml + `
+        <section class="portal-card">
+          <h2>📦 Manajemen Stok 22 Menu Real-Time (Sinkron ke Halaman Pelanggan)</h2>
+          <p class="dialog-desc">Menandai menu <strong>Habis</strong> langsung mengunci tombol pesan di katalog pelanggan dan menyarankan menu pengganti.</p>
+          ${renderStockGridHtml()}
         </section>
-        <section class="ws-panel">
-          <h2>⚡ Input Cepat Walk-In (POS)</h2>
-          <form id="kasir-walkin-form" class="sc-form">
-            <div class="form-field"><label for="walkin-name">Nama Pembeli Walk-In</label><input type="text" id="walkin-name" required placeholder="Mis. Ibu Siti (Walk-In)"></div>
-            <div class="form-field"><label for="walkin-menu">Pilih Menu Cepat</label><select id="walkin-menu">${MENU_ITEMS.filter((m) => !state.soldOutIds.includes(m.id)).map((m) => `<option value="${m.id}">${escapeHtml(m.name)} (${formatRupiah(m.price)})</option>`).join('')}</select></div>
-            <button type="submit" class="btn btn-primary btn-sm">+ Tambah ke Antrean Oven &amp; KDS</button>
-          </form>
-          <hr style="border:0;border-top:1px solid var(--border);margin:0.35rem 0;">
-          <h2>📦 Atur Stok Habis (Sold Out)</h2>
-          <div class="stock-list">${renderStockChecklistHtml()}</div>
-        </section>
-      </div>
-    `;
-    for (const b of body.querySelectorAll('[data-kasir-paid]')) b.addEventListener('click', () => { const t = state.kdsTickets.find((x) => x.ticketNo === b.dataset.kasirPaid); if (t) { t.paid = !t.paid; saveOpsState(); renderWorkspaceContent(); } });
-    for (const b of body.querySelectorAll('[data-kasir-print]')) b.addEventListener('click', () => { const t = state.kdsTickets.find((x) => x.ticketNo === b.dataset.kasirPrint); if (t) printThermalReceipt(t); });
-    body.querySelector('#kasir-walkin-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = body.querySelector('#walkin-name').value.trim();
-      const item = MENU_ITEMS.find((m) => m.id === body.querySelector('#walkin-menu').value);
-      if (!name || !item) return;
-      const ticketNo = `#BP-${String(48 + state.kdsTickets.length).padStart(3, '0')}`;
-      const readyEpoch = Date.now() + 20 * 60000;
-      state.kdsTickets.unshift({ ticketNo, customerName: `${name} (Walk-In)`, method: 'Walk-In Kasir Ruko A3', payment: 'Tunai Kasir', paid: true, slotLabel: 'Walk-In', readyClock: formatClockFromEpoch(readyEpoch), readyEpoch, estimatedMins: 20, step: 1, subtotal: item.price, discount: 0, voucherCode: '', total: item.price, items: [{ id: item.id, name: item.name, unitPrice: item.price, qty: 1, details: 'Walk-In Outlet' }] });
-      if (item.loyangWeight > 0) state.queueLoyang = Math.min(12, state.queueLoyang + 1);
-      saveOpsState();
-      renderQueueAndSlots();
-      renderWorkspaceContent();
-    });
-    for (const b of body.querySelectorAll('[data-toggle-stock]')) b.addEventListener('click', () => toggleMenuStock(b.dataset.toggleStock));
+      `;
+      for (const b of body.querySelectorAll('[data-toggle-stock]')) b.addEventListener('click', () => toggleMenuStock(b.dataset.toggleStock));
+    }
+    for (const btn of body.querySelectorAll('[data-mobile-quick-role]')) btn.addEventListener('click', () => switchActiveDemoRole(btn.dataset.mobileQuickRole));
     return;
   }
 
+  // -------------------- ROLE 3: DAPUR (KDS OVEN) --------------------
+  if (roleKey === 'dapur') {
+    const colQueued = state.kdsTickets.filter((t) => t.step <= 1);
+    const colBaking = state.kdsTickets.filter((t) => t.step === 2);
+    const colReady = state.kdsTickets.filter((t) => t.step >= 3);
+
+    const renderKdsColumnCard = (t) => `
+      <article class="kds-card step-${t.step}">
+        <div class="kds-card-top"><strong>${escapeHtml(t.ticketNo)} · ${escapeHtml(t.customerName)}</strong><span class="otr-pill">${escapeHtml(t.readyClock)} WIB</span></div>
+        <p class="kds-items">${t.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}${i.details ? ` (${escapeHtml(i.details)})` : ''}`).join('<br>')}</p>
+        <div class="kds-card-foot">
+          <small>${escapeHtml(t.method)}</small>
+          ${t.step < 3
+            ? `<button type="button" class="btn-chip-sm" data-kds-advance="${escapeHtml(t.ticketNo)}">→ ${escapeHtml(KDS_STEP_LABELS[t.step + 1])}</button>`
+            : `<button type="button" class="btn-chip-ghost" data-kds-reset="${escapeHtml(t.ticketNo)}">Ulang Demo</button>`}
+        </div>
+      </article>
+    `;
+
+    if (activeTab === 'kanban') {
+      body.innerHTML = mobileRoleStripHtml + `
+        <div class="ws-kpi-grid">
+          <div class="ws-kpi"><span>Antrean Oven Live</span><strong class="tabular">${state.queueLoyang} Loyang</strong><small>Kapasitas 3 loyang/batch</small></div>
+          <div class="ws-kpi"><span>Masuk &amp; Antre Oven</span><strong class="tabular">${colQueued.length} Tiket</strong><small>Menunggu giliran oven</small></div>
+          <div class="ws-kpi"><span>Sedang Dipanggang 🔥</span><strong class="tabular">${colBaking.length} Tiket</strong><small>Di dalam oven 24 cm</small></div>
+          <div class="ws-kpi"><span>Siap Diambil ✓</span><strong class="tabular">${colReady.length} Tiket</strong><small>Siap serah terima kasir</small></div>
+        </div>
+        <div class="kds-kanban-3">
+          <section class="kds-col">
+            <div class="kds-col-head"><span>1. Masuk &amp; Antre Oven</span><span class="portal-nav-badge">${colQueued.length}</span></div>
+            ${colQueued.length ? colQueued.map(renderKdsColumnCard).join('') : '<p class="dialog-desc">Tidak ada antrean menunggu.</p>'}
+          </section>
+          <section class="kds-col">
+            <div class="kds-col-head"><span>2. Sedang Dipanggang 🔥</span><span class="portal-nav-badge">${colBaking.length}</span></div>
+            ${colBaking.length ? colBaking.map(renderKdsColumnCard).join('') : '<p class="dialog-desc">Oven sedang kosong.</p>'}
+          </section>
+          <section class="kds-col">
+            <div class="kds-col-head"><span>3. Siap Diambil ✓</span><span class="portal-nav-badge">${colReady.length}</span></div>
+            ${colReady.length ? colReady.map(renderKdsColumnCard).join('') : '<p class="dialog-desc">Belum ada pesanan selesai.</p>'}
+          </section>
+        </div>
+      `;
+      for (const b of body.querySelectorAll('[data-kds-advance]')) b.addEventListener('click', () => advanceKdsTicketStep(b.dataset.kdsAdvance, false));
+      for (const b of body.querySelectorAll('[data-kds-reset]')) b.addEventListener('click', () => advanceKdsTicketStep(b.dataset.kdsReset, true));
+    } else if (activeTab === 'oven') {
+      const eta = calculateDynamicETA();
+      body.innerHTML = mobileRoleStripHtml + `
+        <section class="portal-card">
+          <h2>⏱ Kontrol Beban Antrean Oven Real-Time</h2>
+          <p class="dialog-desc">Setiap perubahan jumlah loyang di sini langsung mengubah estimasi waktu matang di halaman utama pelanggan &amp; Sticky Cart secara real-time.</p>
+          <div class="queue-live-box">
+            <div class="oven-progress-labels">
+              <span>Beban Oven Saat Ini: <strong>${state.queueLoyang} / 12 Loyang</strong></span>
+              <span class="tabular">Estimasi Pelanggan Baru: <strong>±${eta.kitchenMins} Menit (Siap ~${eta.readyClock} WIB)</strong></span>
+            </div>
+            <progress class="oven-progress ${state.queueLoyang <= 3 ? 'is-sepi' : (state.queueLoyang >= 8 ? 'is-ramai' : '')}" max="12" value="${state.queueLoyang}"></progress>
+          </div>
+          <div class="owner-action-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="kds-dec-oven">&minus; 1 Loyang</button>
+            <button type="button" class="btn btn-primary btn-sm" id="kds-inc-oven">+ 1 Loyang</button>
+            <button type="button" class="btn-chip-ghost" data-kds-preset="2">Preset Sepi (2)</button>
+            <button type="button" class="btn-chip-ghost" data-kds-preset="5">Preset Normal (5)</button>
+            <button type="button" class="btn-chip-ghost" data-kds-preset="10">Preset Ramai Sore (10)</button>
+          </div>
+        </section>
+      `;
+      body.querySelector('#kds-dec-oven')?.addEventListener('click', () => { state.queueLoyang = Math.max(0, state.queueLoyang - 1); saveOpsState(); renderQueueAndSlots(); renderWorkspaceContent(); });
+      body.querySelector('#kds-inc-oven')?.addEventListener('click', () => { state.queueLoyang = Math.min(12, state.queueLoyang + 1); saveOpsState(); renderQueueAndSlots(); renderWorkspaceContent(); });
+      for (const b of body.querySelectorAll('[data-kds-preset]')) b.addEventListener('click', () => { state.queueLoyang = Number(b.dataset.kdsPreset); saveOpsState(); renderQueueAndSlots(); renderWorkspaceContent(); });
+    } else {
+      body.innerHTML = mobileRoleStripHtml + `
+        <section class="portal-card">
+          <h2>📦 Kontrol Stok Bahan &amp; Menu Dapur (22 Menu)</h2>
+          <p class="dialog-desc">Jika topping atau adonan varian tertentu habis, langsung matikan di sini agar pelanggan tidak memesannya.</p>
+          ${renderStockGridHtml()}
+        </section>
+      `;
+      for (const b of body.querySelectorAll('[data-toggle-stock]')) b.addEventListener('click', () => toggleMenuStock(b.dataset.toggleStock));
+    }
+    for (const btn of body.querySelectorAll('[data-mobile-quick-role]')) btn.addEventListener('click', () => switchActiveDemoRole(btn.dataset.mobileQuickRole));
+    return;
+  }
+
+  // -------------------- ROLE 4: KURIR & TIM MOBIL OTR --------------------
   if (roleKey === 'kurir') {
     const deliveries = state.kdsTickets.filter((t) => t.method.includes('Kurir'));
     const curInfo = state.otrSchedules[state.activeOtrDay] || DEFAULT_OTR_SCHEDULES['senin-kamis'];
-    body.innerHTML = `
-      <div class="ws-cols">
-        <section class="ws-panel">
-          <h2>🛵 Daftar Pengantaran Kurir Lokal (${deliveries.length})</h2>
-          ${deliveries.length ? deliveries.map((d) => {
-            const dStatus = d.deliveryStatus || 'Siap Antar';
-            const nextStatus = dStatus === 'Siap Antar' ? 'Di Jalan' : (dStatus === 'Di Jalan' ? 'Terkirim' : 'Siap Antar');
-            return `
-              <article class="kds-card step-${dStatus === 'Terkirim' ? 3 : (dStatus === 'Di Jalan' ? 2 : 1)}">
-                <div class="kds-card-top"><strong>${escapeHtml(d.ticketNo)} · ${escapeHtml(d.customerName)}</strong><span class="otr-pill">${escapeHtml(dStatus)}</span></div>
-                <p class="kds-items">📍 ${escapeHtml(d.customerAddress || d.zoneLabel || 'Area Krian')} · ${formatRupiah(d.total)} (${escapeHtml(d.payment)})</p>
-                <div class="kds-card-foot">
-                  <a class="btn-chip-ghost" href="https://maps.google.com/?q=${encodeURIComponent(d.customerAddress || 'Krian Sidoarjo')}" target="_blank" rel="noopener noreferrer">Buka Maps</a>
-                  <button type="button" class="btn-chip-sm" data-kurir-step="${escapeHtml(d.ticketNo)}" data-next-status="${nextStatus}">Ubah ke: ${nextStatus}</button>
-                </div>
-              </article>
-            `;
-          }).join('') : '<p class="dialog-desc">Belum ada antrean kurir lokal.</p>'}
+
+    if (activeTab === 'delivery') {
+      body.innerHTML = mobileRoleStripHtml + `
+        <div class="ws-kpi-grid">
+          <div class="ws-kpi"><span>Total Antrean Kurir</span><strong class="tabular">${deliveries.length} Order</strong><small>Area Krian – Sidoarjo</small></div>
+          <div class="ws-kpi"><span>Sedang Di Jalan</span><strong class="tabular">${deliveries.filter((d) => d.deliveryStatus === 'Di Jalan').length} Order</strong><small>Dalam pengantaran</small></div>
+          <div class="ws-kpi"><span>Terkirim Selesai</span><strong class="tabular">${deliveries.filter((d) => d.deliveryStatus === 'Terkirim').length} Order</strong><small>Hari ini</small></div>
+          <div class="ws-kpi"><span>Sisa Adonan OTR</span><strong class="tabular">${state.otrDoughLeft} Loyang</strong><small>Sinkron ke halaman utama</small></div>
+        </div>
+        <section class="portal-card">
+          <h2>🛵 Daftar Pengantaran Kurir Lokal</h2>
+          <div class="portal-grid-2">
+            ${deliveries.length ? deliveries.map((d) => {
+              const dStatus = d.deliveryStatus || 'Siap Antar';
+              const nextStatus = dStatus === 'Siap Antar' ? 'Di Jalan' : (dStatus === 'Di Jalan' ? 'Terkirim' : 'Siap Antar');
+              return `
+                <article class="kds-card step-${dStatus === 'Terkirim' ? 3 : (dStatus === 'Di Jalan' ? 2 : 1)}">
+                  <div class="kds-card-top"><strong>${escapeHtml(d.ticketNo)} · ${escapeHtml(d.customerName)}</strong><span class="otr-pill">${escapeHtml(dStatus)}</span></div>
+                  <p class="kds-items">📍 ${escapeHtml(d.customerAddress || d.zoneLabel || 'Area Krian')}</p>
+                  <p class="kds-items">${d.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}`).join(' · ')} — <strong>${formatRupiah(d.total)} (${escapeHtml(d.payment)})</strong></p>
+                  <div class="kds-card-foot">
+                    <div class="order-foot-btns">
+                      <a class="btn-chip-ghost" href="https://maps.google.com/?q=${encodeURIComponent(d.customerAddress || 'Krian Sidoarjo')}" target="_blank" rel="noopener noreferrer">🗺️ Maps</a>
+                      <a class="btn-chip-ghost" href="https://wa.me/${STORE_WA_NUMBER}?text=${encodeURIComponent(`Halo ${d.customerName}, pesanan ${d.ticketNo} Bunds Pizza sedang menuju lokasi Anda!`)}" target="_blank" rel="noopener noreferrer">💬 Hubungi</a>
+                    </div>
+                    <button type="button" class="btn-chip-sm" data-kurir-step="${escapeHtml(d.ticketNo)}" data-next-status="${nextStatus}">Ubah ke: ${nextStatus}</button>
+                  </div>
+                </article>
+              `;
+            }).join('') : '<p class="dialog-desc">Belum ada pesanan Kurir Lokal saat ini.</p>'}
+          </div>
         </section>
-        <section class="ws-panel">
-          <h2>🚐 Update Radar Mobil OTR &amp; Sisa Adonan</h2>
-          <form id="ws-otr-form" class="sc-form">
-            <div class="form-field"><label for="ws-otr-day">Hari Jadwal OTR</label><select id="ws-otr-day"><option value="senin-kamis" ${state.activeOtrDay === 'senin-kamis' ? 'selected' : ''}>Senin – Kamis</option><option value="jumat" ${state.activeOtrDay === 'jumat' ? 'selected' : ''}>Jumat</option><option value="sabtu" ${state.activeOtrDay === 'sabtu' ? 'selected' : ''}>Sabtu</option><option value="minggu" ${state.activeOtrDay === 'minggu' ? 'selected' : ''}>Minggu</option></select></div>
-            <div class="form-field"><label for="ws-otr-dough">Sisa Adonan Mobil OTR (Loyang)</label><input type="number" id="ws-otr-dough" min="0" max="100" value="${state.otrDoughLeft}"></div>
-            <div class="form-field"><label for="ws-otr-spot">Titik Lokasi Hari Ini</label><input type="text" id="ws-otr-spot" required value="${escapeHtml(curInfo.spot)}"></div>
-            <div class="form-field"><label for="ws-otr-hours">Jam Mangkal</label><input type="text" id="ws-otr-hours" required value="${escapeHtml(curInfo.hours)}"></div>
-            <div class="form-field"><label for="ws-otr-status">Info Status</label><input type="text" id="ws-otr-status" required value="${escapeHtml(curInfo.status)}"></div>
-            <button type="submit" class="btn btn-primary btn-sm">Simpan &amp; Terbitkan ke Halaman Utama</button>
-          </form>
+      `;
+      for (const b of body.querySelectorAll('[data-kurir-step]')) {
+        b.addEventListener('click', () => {
+          const d = state.kdsTickets.find((x) => x.ticketNo === b.dataset.kurirStep);
+          if (d) { d.deliveryStatus = b.dataset.nextStatus; if (d.deliveryStatus === 'Terkirim') d.step = 3; saveOpsState(); renderWorkspaceContent(); }
+        });
+      }
+    } else if (activeTab === 'otr') {
+      body.innerHTML = mobileRoleStripHtml + `
+        <div class="portal-grid-2">
+          <section class="portal-card">
+            <h2>🚐 Editor Jadwal &amp; Sisa Adonan Mobil OTR</h2>
+            <form id="ws-otr-form" class="sc-form">
+              <div class="form-field"><label for="ws-otr-day">Pilih Hari Jadwal OTR</label><select id="ws-otr-day"><option value="senin-kamis" ${state.activeOtrDay === 'senin-kamis' ? 'selected' : ''}>Senin – Kamis</option><option value="jumat" ${state.activeOtrDay === 'jumat' ? 'selected' : ''}>Jumat</option><option value="sabtu" ${state.activeOtrDay === 'sabtu' ? 'selected' : ''}>Sabtu</option><option value="minggu" ${state.activeOtrDay === 'minggu' ? 'selected' : ''}>Minggu</option></select></div>
+              <div class="form-field"><label for="ws-otr-dough">Sisa Adonan Mobil OTR Saat Ini (Loyang)</label><input type="number" id="ws-otr-dough" min="0" max="100" value="${state.otrDoughLeft}"></div>
+              <div class="form-field"><label for="ws-otr-spot">Titik Lokasi Mangkal Hari Ini</label><input type="text" id="ws-otr-spot" required value="${escapeHtml(curInfo.spot)}"></div>
+              <div class="form-field"><label for="ws-otr-hours">Jam Mangkal</label><input type="text" id="ws-otr-hours" required value="${escapeHtml(curInfo.hours)}"></div>
+              <div class="form-field"><label for="ws-otr-status">Info Status / Pengumuman Pelanggan</label><input type="text" id="ws-otr-status" required value="${escapeHtml(curInfo.status)}"></div>
+              <button type="submit" class="btn btn-primary btn-full">Simpan &amp; Terbitkan ke Halaman Utama</button>
+            </form>
+          </section>
+          <section class="portal-card">
+            <h2>👁️ Pratinjau Langsung di Halaman Pelanggan</h2>
+            <div class="otr-schedule-card">
+              <div class="otr-head"><h4>${escapeHtml(curInfo.title)}</h4><span class="otr-pill">Sisa ${state.otrDoughLeft} Loyang</span></div>
+              <p><strong>Titik Lokasi:</strong> ${escapeHtml(curInfo.spot)}</p>
+              <p><strong>Jam Operasional:</strong> ${escapeHtml(curInfo.hours)}</p>
+              <span class="otr-schedule-status">${escapeHtml(curInfo.status)}</span>
+            </div>
+            <p class="dialog-desc">Setiap kali Anda menekan <em>Simpan &amp; Terbitkan</em>, kartu Radar Mobil OTR dan lencana sisa loyang di halaman depan otomatis terbarui seketika.</p>
+          </section>
+        </div>
+      `;
+      const daySel = body.querySelector('#ws-otr-day');
+      daySel?.addEventListener('change', (e) => { state.activeOtrDay = e.target.value; renderWorkspaceContent(); });
+      body.querySelector('#ws-otr-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dayKey = daySel.value;
+        state.otrDoughLeft = Math.max(0, Number(body.querySelector('#ws-otr-dough').value) || 0);
+        state.otrSchedules[dayKey] = { ...state.otrSchedules[dayKey], spot: body.querySelector('#ws-otr-spot').value.trim(), hours: body.querySelector('#ws-otr-hours').value.trim(), status: body.querySelector('#ws-otr-status').value.trim() };
+        state.activeOtrDay = dayKey;
+        saveOpsState();
+        renderOtrSchedule();
+        renderWorkspaceContent();
+      });
+    } else {
+      body.innerHTML = mobileRoleStripHtml + `
+        <section class="portal-card">
+          <h2>🗺️ Referensi Zona Pengantaran &amp; Ongkir Lokal Krian – Sidoarjo</h2>
+          <div class="table-scroll">
+            <table class="compare-table">
+              <thead><tr><th>Zona Wilayah</th><th>Estimasi Waktu Kurir</th><th>Tarif Ongkir</th><th>Keterangan Gratis Ongkir</th></tr></thead>
+              <tbody>
+                ${Object.values(DELIVERY_ZONES).map((z) => `
+                  <tr>
+                    <td><strong>${escapeHtml(z.label)}</strong></td>
+                    <td>+${z.travelMins} menit</td>
+                    <td>${z.tbd ? 'Konfirmasi Admin' : formatRupiah(z.fee)}</td>
+                    <td>${z.freeThreshold ? `Gratis untuk belanja ≥ ${formatRupiah(z.freeThreshold)}` : 'Tarif flat lokal'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
         </section>
-      </div>
-    `;
-    for (const b of body.querySelectorAll('[data-kurir-step]')) b.addEventListener('click', () => { const d = state.kdsTickets.find((x) => x.ticketNo === b.dataset.kurirStep); if (d) { d.deliveryStatus = b.dataset.nextStatus; if (d.deliveryStatus === 'Terkirim') d.step = 3; saveOpsState(); renderWorkspaceContent(); } });
-    const daySel = body.querySelector('#ws-otr-day');
-    daySel?.addEventListener('change', (e) => { state.activeOtrDay = e.target.value; renderWorkspaceContent(); });
-    body.querySelector('#ws-otr-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const dayKey = daySel.value;
-      state.otrDoughLeft = Math.max(0, Number(body.querySelector('#ws-otr-dough').value) || 0);
-      state.otrSchedules[dayKey] = { ...state.otrSchedules[dayKey], spot: body.querySelector('#ws-otr-spot').value.trim(), hours: body.querySelector('#ws-otr-hours').value.trim(), status: body.querySelector('#ws-otr-status').value.trim() };
-      state.activeOtrDay = dayKey;
-      saveOpsState();
-      renderOtrSchedule();
-      document.getElementById('workspace-dialog')?.close();
-      showToast(`Radar Mobil OTR diperbarui · Sisa ${state.otrDoughLeft} Loyang!`);
-    });
+      `;
+    }
+    for (const btn of body.querySelectorAll('[data-mobile-quick-role]')) btn.addEventListener('click', () => switchActiveDemoRole(btn.dataset.mobileQuickRole));
     return;
   }
 
-  // OWNER / PEMILIK UMKM DASHBOARD (Mockup 3 Right KPI strip!)
+  // -------------------- ROLE 5: OWNER / PEMILIK UMKM --------------------
   const totalRevenue = 2645000 + state.kdsTickets.reduce((s, t) => s + (t.total || 0), 0);
   const loyangSold = 38 + state.kdsTickets.reduce((s, t) => s + t.items.length, 0);
   const saladOrders = state.kdsTickets.filter((t) => t.items.some((i) => i.id.includes('salad') || i.id.includes('sinom'))).length;
   const crossSellPct = Math.round(((16 + saladOrders) / (40 + state.kdsTickets.length)) * 100);
 
-  body.innerHTML = `
-    <div class="ws-kpi-grid">
-      <div class="ws-kpi"><span>Omzet Hari Ini</span><strong class="tabular">${formatRupiah(totalRevenue)}</strong><small>${state.kdsTickets.length} tiket PWA aktif</small></div>
-      <div class="ws-kpi"><span>Cross-Sell Mam Salad</span><strong class="tabular">${crossSellPct}%</strong><small>Target sehat UMKM ≥ 35%</small></div>
-      <div class="ws-kpi"><span>Sisa Adonan OTR</span><strong class="tabular">${state.otrDoughLeft} Loyang</strong><small>${loyangSold} loyang terjual</small></div>
-      <div class="ws-kpi"><span>Status Outlet</span><strong>${state.emergencyClosed ? 'Istirahat' : 'Buka Aktif'}</strong><small>Stok habis: ${state.soldOutIds.length} menu</small></div>
-    </div>
-    <div class="ws-cols">
-      <section class="ws-panel">
-        <h2>🎛️ Kontrol Cepat Operasional &amp; Laporan</h2>
+  if (activeTab === 'analytics') {
+    body.innerHTML = mobileRoleStripHtml + `
+      <div class="ws-kpi-grid">
+        <div class="ws-kpi"><span>Omzet Hari Ini</span><strong class="tabular">${formatRupiah(totalRevenue)}</strong><small>${state.kdsTickets.length} tiket PWA aktif</small></div>
+        <div class="ws-kpi"><span>Loyang Terjual</span><strong class="tabular">${loyangSold} Loyang</strong><small>Rata-rata Rp58.900/trx</small></div>
+        <div class="ws-kpi"><span>Cross-Sell Mam Salad</span><strong class="tabular">${crossSellPct}%</strong><small>Target sehat UMKM ≥ 35%</small></div>
+        <div class="ws-kpi"><span>Status Outlet &amp; OTR</span><strong>${state.emergencyClosed ? 'Istirahat' : 'Buka Aktif'}</strong><small>OTR sisa ${state.otrDoughLeft} loyang</small></div>
+      </div>
+      <section class="portal-card">
+        <h2>📑 Ringkasan Transaksi Live Hari Ini <button type="button" class="btn btn-primary btn-sm" id="owner-export-csv">📥 Unduh Laporan (.CSV)</button></h2>
+        <div class="table-scroll">
+          <table class="compare-table">
+            <thead><tr><th>Tiket</th><th>Pemesan</th><th>Kanal / Metode</th><th>Pembayaran</th><th>Status Dapur</th><th>Total</th></tr></thead>
+            <tbody>
+              ${state.kdsTickets.map((t) => `
+                <tr>
+                  <td><strong>${escapeHtml(t.ticketNo)}</strong></td>
+                  <td>${escapeHtml(t.customerName)}</td>
+                  <td>${escapeHtml(t.method)}</td>
+                  <td>${escapeHtml(t.payment)} ${t.paid ? '✓' : '(Belum)'}</td>
+                  <td><span class="otr-pill">${escapeHtml(KDS_STEP_LABELS[t.step])}</span></td>
+                  <td class="tabular"><strong>${formatRupiah(t.total)}</strong></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+    body.querySelector('#owner-export-csv')?.addEventListener('click', exportOwnerDailyCsv);
+  } else if (activeTab === 'controls') {
+    body.innerHTML = mobileRoleStripHtml + `
+      <div class="portal-grid-2">
+        <section class="portal-card">
+          <h2>🚨 Sakelar Buka / Tutup Darurat Outlet</h2>
+          <p class="dialog-desc">Gunakan saat adonan habis mendadak atau oven butuh istirahat. Pesanan <strong>Hari Ini</strong> akan dijeda otomatis sementara <strong>Besok (PO)</strong> tetap aktif menerima pesanan.</p>
+          <div>
+            <button type="button" class="btn ${state.emergencyClosed ? 'btn-primary' : 'btn-secondary'}" id="owner-toggle-emergency">
+              ${state.emergencyClosed ? '🟢 Buka Kembali Pesanan Hari Ini' : '🔴 Aktifkan Mode Tutup Darurat / Istirahat'}
+            </button>
+          </div>
+        </section>
+        <section class="portal-card">
+          <h2>🔥 Override Beban Oven &amp; Sisa Adonan OTR</h2>
+          <div class="owner-action-row">
+            <button type="button" class="btn-chip-ghost" id="owner-dec-oven">&minus;1 Antre Oven</button>
+            <strong class="tabular" style="align-self:center;">Oven: ${state.queueLoyang} Loyang</strong>
+            <button type="button" class="btn-chip-sm" id="owner-inc-oven">+1 Antre Oven</button>
+          </div>
+        </section>
+      </div>
+      <section class="portal-card">
+        <h2>📦 Manajemen Stok 22 Menu Real-Time (${state.soldOutIds.length} Habis)</h2>
+        ${renderStockGridHtml()}
+      </section>
+    `;
+    body.querySelector('#owner-toggle-emergency')?.addEventListener('click', () => { state.emergencyClosed = !state.emergencyClosed; saveOpsState(); renderQueueAndSlots(); renderWorkspaceContent(); });
+    body.querySelector('#owner-dec-oven')?.addEventListener('click', () => { state.queueLoyang = Math.max(0, state.queueLoyang - 1); saveOpsState(); renderQueueAndSlots(); renderWorkspaceContent(); });
+    body.querySelector('#owner-inc-oven')?.addEventListener('click', () => { state.queueLoyang = Math.min(12, state.queueLoyang + 1); saveOpsState(); renderQueueAndSlots(); renderWorkspaceContent(); });
+    for (const b of body.querySelectorAll('[data-toggle-stock]')) b.addEventListener('click', () => toggleMenuStock(b.dataset.toggleStock));
+  } else {
+    body.innerHTML = mobileRoleStripHtml + `
+      <section class="portal-card">
+        <h2>🧮 Kalkulator HPP, Margin &amp; Proyeksi Profit UMKM</h2>
         <div class="owner-action-row">
-          <button type="button" class="btn ${state.emergencyClosed ? 'btn-primary' : 'btn-secondary'} btn-sm" id="owner-toggle-emergency">${state.emergencyClosed ? '🟢 Buka Kembali Hari Ini' : '🔴 Mode Tutup Darurat / Istirahat'}</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="owner-export-csv">📥 Unduh Laporan (.CSV)</button>
+          <button type="button" class="btn-chip-ghost" data-hpp-preset="59850,28500">Meat Lover (Rp59.850)</button>
+          <button type="button" class="btn-chip-ghost" data-hpp-preset="30600,15200">Original Reguler (Rp30.600)</button>
+          <button type="button" class="btn-chip-ghost" data-hpp-preset="77150,36500">Paket Rame-Rame (Rp77.150)</button>
+          <button type="button" class="btn-chip-ghost" data-hpp-preset="18000,8200">Mam Salad Cup (Rp18.000)</button>
         </div>
-        <hr style="border:0;border-top:1px solid var(--border);margin:0.35rem 0;">
-        <h2>🧮 Kalkulator Cepat HPP &amp; Margin Bersih UMKM</h2>
         <div class="checkout-2col">
-          <div class="form-field"><label for="hpp-sell">Harga Jual / Loyang (Rp)</label><input type="number" id="hpp-sell" value="59850" step="500"></div>
-          <div class="form-field"><label for="hpp-cost">Modal Bahan &amp; Box (Rp)</label><input type="number" id="hpp-cost" value="28500" step="500"></div>
+          <div class="form-field"><label for="hpp-sell">Harga Jual / Porsi (Rp)</label><input type="number" id="hpp-sell" value="59850" step="500"></div>
+          <div class="form-field"><label for="hpp-cost">Total HPP Bahan + Box + Gas (Rp)</label><input type="number" id="hpp-cost" value="28500" step="500"></div>
+          <div class="form-field"><label for="hpp-vol">Target Penjualan / Hari (Porsi)</label><input type="number" id="hpp-vol" value="35" min="1" max="500"></div>
         </div>
-        <div class="wholesale-banner" id="hpp-result-box" style="margin-bottom:0;">Margin Bersih: Rp31.350 / loyang (52.4%)</div>
+        <div class="wholesale-banner" id="hpp-result-box" style="margin-bottom:0;"></div>
       </section>
-      <section class="ws-panel">
-        <h2>📦 Manajemen Stok Menu Real-Time</h2>
-        <div class="stock-list">${renderStockChecklistHtml()}</div>
-      </section>
-    </div>
-  `;
+    `;
+    const sellInp = body.querySelector('#hpp-sell');
+    const costInp = body.querySelector('#hpp-cost');
+    const volInp = body.querySelector('#hpp-vol');
+    const resBox = body.querySelector('#hpp-result-box');
+    const recalcHpp = () => {
+      const sell = Math.max(1, Number(sellInp.value) || 0);
+      const cost = Math.max(0, Number(costInp.value) || 0);
+      const vol = Math.max(1, Number(volInp.value) || 1);
+      const profit = sell - cost;
+      resBox.textContent = `Margin Bersih: ${formatRupiah(profit)} / porsi (${((profit / sell) * 100).toFixed(1)}%) · Proyeksi ${vol} porsi/hari = ${formatRupiah(profit * vol)}/hari (±${formatRupiah(profit * vol * 30)}/bulan)`;
+    };
+    sellInp?.addEventListener('input', recalcHpp);
+    costInp?.addEventListener('input', recalcHpp);
+    volInp?.addEventListener('input', recalcHpp);
+    for (const b of body.querySelectorAll('[data-hpp-preset]')) {
+      b.addEventListener('click', () => {
+        const [s, c] = b.dataset.hppPreset.split(',');
+        sellInp.value = s;
+        costInp.value = c;
+        recalcHpp();
+      });
+    }
+    recalcHpp();
+  }
 
-  body.querySelector('#owner-toggle-emergency')?.addEventListener('click', () => { state.emergencyClosed = !state.emergencyClosed; saveOpsState(); renderQueueAndSlots(); renderWorkspaceContent(); });
-  body.querySelector('#owner-export-csv')?.addEventListener('click', exportOwnerDailyCsv);
-  const sellInp = body.querySelector('#hpp-sell');
-  const costInp = body.querySelector('#hpp-cost');
-  const resBox = body.querySelector('#hpp-result-box');
-  const recalcHpp = () => {
-    const sell = Math.max(1, Number(sellInp.value) || 0);
-    const cost = Math.max(0, Number(costInp.value) || 0);
-    const profit = sell - cost;
-    resBox.textContent = `Margin Bersih: ${formatRupiah(profit)} / loyang (${((profit / sell) * 100).toFixed(1)}%) · 35 loyang/hari = ${formatRupiah(profit * 35)}/hari`;
-  };
-  sellInp?.addEventListener('input', recalcHpp);
-  costInp?.addEventListener('input', recalcHpp);
-  recalcHpp();
-  for (const b of body.querySelectorAll('[data-toggle-stock]')) b.addEventListener('click', () => toggleMenuStock(b.dataset.toggleStock));
+  for (const btn of body.querySelectorAll('[data-mobile-quick-role]')) btn.addEventListener('click', () => switchActiveDemoRole(btn.dataset.mobileQuickRole));
 }
 
 function openWorkspaceModal() {
   if (!state.currentRole || !DEMO_ROLES[state.currentRole]) { openDemoLoginModal('dapur'); return; }
+  state.activeWorkspaceTab = ROLE_MODULES[state.currentRole]?.[0]?.id || 'permissions';
   renderWorkspaceContent();
   document.getElementById('workspace-dialog')?.showModal();
+  document.getElementById('workspace-title')?.focus({ preventScroll: true });
 }
 
 // =========================================================================
@@ -2947,12 +3403,15 @@ function init() {
   document.getElementById('open-workspace-from-bar')?.addEventListener('click', openWorkspaceModal);
   document.getElementById('switch-role-from-bar')?.addEventListener('click', () => openDemoLoginModal(state.currentRole));
   document.getElementById('ws-switch-role-btn')?.addEventListener('click', () => { workspaceDialog?.close(); openDemoLoginModal(state.currentRole); });
-  document.getElementById('logout-role-btn')?.addEventListener('click', () => {
+  const logoutRole = () => {
     state.currentRole = null;
     safeStorageSet(STORAGE_KEYS.role, null);
+    workspaceDialog?.close();
     updateRoleHeaderAndBar();
     showToast('Keluar dari sesi Mode Demo Role.');
-  });
+  };
+  document.getElementById('logout-role-btn')?.addEventListener('click', logoutRole);
+  document.getElementById('ws-logout-btn')?.addEventListener('click', logoutRole);
 
   document.getElementById('close-login')?.addEventListener('click', () => loginDialog?.close());
   document.getElementById('close-workspace')?.addEventListener('click', () => workspaceDialog?.close());
@@ -3307,6 +3766,18 @@ function init() {
     reviewDialog.close();
     showToast('Terima kasih! Ulasanmu berhasil ditampilkan.');
   });
+
+  // Optional direct demo deep-link (e.g. ?demoRole=dapur&demoTab=permissions)
+  const params = new URLSearchParams(window.location.search);
+  const demoRoleParam = params.get('demoRole');
+  if (demoRoleParam && DEMO_ROLES[demoRoleParam]) {
+    state.currentRole = demoRoleParam;
+    updateRoleHeaderAndBar();
+    const tabParam = params.get('demoTab');
+    state.activeWorkspaceTab = (ROLE_MODULES[demoRoleParam]?.some((m) => m.id === tabParam) ? tabParam : ROLE_MODULES[demoRoleParam][0].id);
+    renderWorkspaceContent();
+    workspaceDialog?.showModal();
+  }
 }
 
 document.addEventListener('DOMContentLoaded', init);
