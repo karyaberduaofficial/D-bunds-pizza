@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Bunds Pizza &amp; Mam Salad — Web PWA 3D &amp; Pesan Online Tanpa Antre · Krian, Sidoarjo</title>
-  <meta name="description" content="Web PWA Bunds Pizza &amp; Mam Salad Krian, Sidoarjo: putar 3D Pizza 360°, cek antrean oven real-time, pilih 4 pinggiran Extra Bite foto asli, dan kunci Tiket QR tanpa antre lama.">
+  <title>Bunds Pizza &amp; Mam Salad — Pesan Online Tanpa Antre · Krian, Sidoarjo</title>
+  <meta name="description" content="Web PWA Bunds Pizza &amp; Mam Salad Krian, Sidoarjo: pizza rumahan 24 cm keju lumer mulai Rp30.600, 4 pinggiran Extra Bite, Mam Salad segar, cek antrean oven real-time &amp; kunci Tiket QR tanpa antre lama.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Bunds Pizza &amp; Mam Salad — Web PWA 3D &amp; Pesan Online Tanpa Antre">
+  <meta property="og:title" content="Bunds Pizza &amp; Mam Salad — Pesan Online Tanpa Antre">
   <meta property="og:description" content="Pizza rumahan 24 cm keju mozzarella lumer mulai Rp30.600, 4 pinggiran Extra Bite, Mam Salad segar &amp; Sinom khas Jatim. Kunci antrean online &amp; ambil pakai Tiket QR.">
-  <meta property="og:image" content="https://bunds-pizza-mam-salad.vercel.app/assets/hero-spread.jpg">
+  <meta property="og:image" content="https://bunds-pizza-mam-salad.vercel.app/assets/hero-v5-trio.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#1B100A">
+  <meta name="theme-color" content="#D62828">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Bunds Pizza">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/logo-bunds.svg">
@@ -26,21 +26,21 @@
 <body>
   <a class="skip-link" href="#beranda">Lewati ke konten utama</a>
 
-  <!-- Top Promo & Offline Status Ribbon -->
+  <!-- Compact Promo & Offline Ribbon -->
   <div class="announcement-bar" id="announcement-bar">
     <div class="container announcement-inner">
       <p id="announcement-text">
-        <strong>🔥 Anti-Antre Online PWA:</strong> Putar 3D Pizza, kunci jam ambil sebelum berangkat · Pakai kode <code>DUETSEGAR</code> hemat Rp8.000
+        <strong>🔥 Pesan Online Anti-Antre:</strong> Kunci slot oven sebelum berangkat &amp; pakai kode <code>DUETSEGAR</code> hemat Rp8.000
       </p>
       <div class="announcement-actions">
         <span class="network-pill" id="network-status" hidden>Mode Offline</span>
-        <a href="#pesan-online" class="announcement-link">Cek Antrean Oven &rarr;</a>
+        <a href="#pesan-online" class="announcement-link">Cek Antrean &rarr;</a>
         <button type="button" class="announcement-close" id="close-announcement" aria-label="Tutup banner promo">&times;</button>
       </div>
     </div>
   </div>
 
-  <!-- Sticky Site Header with Scroll Progress & ScrollSpy Active Highlight -->
+  <!-- Clean White Sticky Navbar with ScrollSpy Red Active Underline (Mockup 1) -->
   <header class="site-header" id="top">
     <div class="scroll-progress-track" aria-hidden="true">
       <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
@@ -48,27 +48,26 @@
 
     <div class="container header-inner">
       <a class="brand" href="#beranda" aria-label="Bunds Pizza &amp; Mam Salad Beranda">
-        <img src="assets/logo-bunds.svg" alt="" width="40" height="40" class="brand-logo">
+        <img src="assets/logo-bunds.svg" alt="" width="38" height="38" class="brand-logo">
         <span class="brand-text">
-          <span class="brand-name">Bunds Pizza</span>
-          <span class="brand-sub">&amp; Mam Salad · Krian</span>
+          <span class="brand-name">Bunds Pizza &amp; Mam Salad</span>
+          <span class="brand-sub">Ruko Mandiri A3 · Krian, Sidoarjo</span>
         </span>
       </a>
 
       <nav class="site-nav" id="primary-nav" aria-label="Navigasi utama">
         <a href="#beranda" class="nav-link" aria-current="true">Beranda</a>
-        <a href="#pesan-online" class="nav-link">Anti-Antre</a>
+        <a href="#voucher" class="nav-link">Hot Deals</a>
         <a href="#extra-bite" class="nav-link">Extra Bite</a>
         <a href="#menu" class="nav-link">Menu</a>
         <a href="#paket-builder" class="nav-link">Mix 4 Rasa</a>
-        <a href="#kalkulator" class="nav-link">Kalkulator</a>
         <a href="#lokasi" class="nav-link">Outlet &amp; OTR</a>
       </nav>
 
       <div class="header-actions">
         <div class="status-pill" id="store-status" aria-live="polite">
           <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-label">12.00 – 19.00 WIB</span>
+          <span class="status-label">Buka · Ruko A3</span>
         </div>
 
         <button type="button" class="btn-pwa-install" id="btn-install-pwa" aria-label="Pasang aplikasi Bunds Pizza PWA">
@@ -81,7 +80,7 @@
 
         <button type="button" class="btn-ticket-pill" id="open-active-ticket-header" hidden aria-label="Buka tiket antrean digital aktif">
           <span class="ticket-live-dot" aria-hidden="true"></span>
-          <span id="header-ticket-text">Tiket #BP-048</span>
+          <span id="header-ticket-text">#BP-048</span>
         </button>
 
         <button type="button" class="btn-cart-header" id="open-cart-header" aria-label="Buka keranjang belanja">
@@ -101,24 +100,24 @@
     </div>
 
     <nav class="mobile-nav" id="mobile-nav" aria-label="Navigasi seluler" hidden>
-      <a href="#beranda">Beranda &amp; 3D Pizza</a>
-      <a href="#pesan-online">Pesan Online Tanpa Antre</a>
-      <a href="#extra-bite">Pinggiran Extra Bite (Foto Asli)</a>
+      <a href="#beranda">Beranda &amp; Mode Pesan</a>
+      <a href="#pesan-online">Antrean Oven &amp; Slot Jam</a>
+      <a href="#extra-bite">Pinggiran Extra Bite (4 Foto Asli)</a>
       <a href="#menu">Katalog 22 Menu &amp; Harga</a>
       <a href="#paket-builder">Rakitan Paket Rame-Rame 4 Rasa</a>
       <a href="#kalkulator">Kalkulator Porsi &amp; Grosir Acara</a>
-      <a href="#voucher">Kode Voucher &amp; Kartu Stempel</a>
-      <a href="#lokasi">Outlet Ruko &amp; Radar Mobil OTR</a>
+      <a href="#voucher">Hot Deals, Voucher &amp; Stempel 5&times;</a>
+      <a href="#lokasi">Outlet Ruko A3 &amp; Radar Mobil OTR</a>
       <a href="#ulasan">Ulasan &amp; FAQ</a>
     </nav>
   </header>
 
-  <!-- Active Logged-In Role Workspace Ribbon (Visible once logged in via Demo Mode) -->
+  <!-- Active Logged-In Role Workspace Ribbon -->
   <div class="role-active-bar" id="role-active-bar" hidden>
     <div class="container role-bar-inner">
       <div class="role-bar-info">
-        <span class="role-badge-live" id="role-bar-badge">Owner UMKM</span>
-        <span id="role-bar-desc">Terhubung sebagai pemilik outlet — semua perubahan stok &amp; antrean sinkron langsung.</span>
+        <span class="role-badge-live" id="role-bar-badge">Dapur KDS</span>
+        <span id="role-bar-desc">Mode Demo Aktif — perubahan antrean, stok, &amp; status langsung sinkron antar tab.</span>
       </div>
       <div class="role-bar-actions">
         <button type="button" class="btn-chip-sm" id="open-workspace-from-bar">Buka Dashboard Role</button>
@@ -129,209 +128,133 @@
   </div>
 
   <main id="konten-utama">
-    <!-- 1. REDESIGNED MODERN WOOD-FIRED HERO WITH INTERACTIVE 360° 3D PIZZA -->
-    <section class="hero-oven" id="beranda" tabindex="-1">
-      <div class="hero-oven-glow" aria-hidden="true"></div>
-      <div class="container hero-grid">
-        <div class="hero-copy" data-reveal="left">
-          <div class="hero-eyebrow-pill">
-            <span class="oven-flame" aria-hidden="true">🔥</span>
-            <span>Panggang Segar Ruko Mandiri A3 · Krian, Sidoarjo</span>
-          </div>
-          <h1>Pizza rumahan <em>keju lumer</em>, putar 3D &amp; pesan tanpa antre.</h1>
-          <p class="hero-lead">
-            Adonan homemade empuk <strong>24&nbsp;cm</strong> mulai <strong>Rp30.600</strong> dengan lelehan mozzarella royal, pinggiran <strong>Extra Bite</strong>, dipadu <strong>Mam Salad</strong> buah dingin creamy dan <strong>Sinom</strong> khas Jawa Timur.
-          </p>
-
-          <div class="hero-live-strip" id="hero-live-strip" aria-live="polite">
-            <span class="hero-live-dot" aria-hidden="true"></span>
-            <span id="hero-queue-summary">Antrean oven saat ini: <strong>5 loyang (Normal)</strong> · Perkiraan jadi <strong>±25 menit</strong></span>
-          </div>
-
-          <div class="hero-actions">
-            <a href="#pesan-online" class="btn btn-primary btn-glow">Kunci Antrean &amp; Pesan Online</a>
-            <a href="#extra-bite" class="btn btn-oven-outline">Coba 4 Pinggiran Extra Bite</a>
-          </div>
-
-          <dl class="hero-facts" aria-label="Ringkasan profil Bunds Pizza dan Mam Salad">
-            <div>
-              <dt>Rating Online</dt>
-              <dd><strong>4.6 / 5 ★</strong> · Ratusan ulasan</dd>
-            </div>
-            <div>
-              <dt>Ukuran Loyang</dt>
-              <dd><strong>24 cm</strong> · 8 / 12 Potong</dd>
-            </div>
-            <div>
-              <dt>Kapasitas Oven</dt>
-              <dd><strong>3 Loyang/Batch</strong> · Fresh baked</dd>
-            </div>
-            <div>
-              <dt>Web App PWA</dt>
-              <dd><strong>Install HP</strong> · Bisa Offline</dd>
-            </div>
-          </dl>
-        </div>
-
-        <!-- Interactive 360° 3D Rotatable Pizza Turntable -->
-        <div class="pizza3d-panel" data-reveal="right">
-          <div class="pizza3d-header">
-            <div>
-              <span class="p3d-kicker">Interactive 3D Preview · 360°</span>
-              <strong id="p3d-active-label">Pizza Meat Lover · Extra Bite Keju</strong>
-            </div>
-            <div class="p3d-ctrl-group">
-              <button type="button" class="p3d-icon-btn" id="p3d-toggle-spin" aria-label="Jeda putaran otomatis 3D Pizza">Jeda</button>
-              <button type="button" class="p3d-icon-btn" id="p3d-reset-view" aria-label="Reset sudut pandang 3D Pizza">Reset</button>
-            </div>
-          </div>
-
-          <div class="pizza3d-stage" id="pizza3d-stage" tabindex="0" role="application" aria-label="Model 3D Pizza interaktif: seret dengan mouse atau jari untuk memutar 360 derajat, atau gunakan tombol panah keyboard">
-            <!-- Animated rising oven steam wisps -->
-            <svg class="oven-steam-svg" viewBox="0 0 180 90" fill="none" aria-hidden="true">
-              <path class="steam-wisp w1" d="M46 84 C32 62, 60 40, 44 10" stroke="#FFF2DB" stroke-width="3.5" stroke-linecap="round"/>
-              <path class="steam-wisp w2" d="M90 86 C74 58, 108 36, 88 6" stroke="#FFD685" stroke-width="4" stroke-linecap="round"/>
-              <path class="steam-wisp w3" d="M134 84 C120 62, 146 40, 130 12" stroke="#FFF2DB" stroke-width="3.5" stroke-linecap="round"/>
-            </svg>
-
-            <div class="pizza3d-shadow" id="pizza3d-shadow" aria-hidden="true"></div>
-
-            <!-- True Multi-Layer 3D Volumetric Pizza Model -->
-            <div class="pizza3d-rig" id="pizza3d-rig">
-              <!-- Wooden Peel Paddle Base (extruded depth layers) -->
-              <div class="p3d-layer p3d-peel-back" aria-hidden="true"></div>
-              <div class="p3d-layer p3d-peel-mid" aria-hidden="true"></div>
-              <div class="p3d-layer p3d-peel-top" aria-hidden="true"></div>
-
-              <!-- Extruded 3D Pizza Dough Volume Layers -->
-              <div class="p3d-layer p3d-dough d1" aria-hidden="true"></div>
-              <div class="p3d-layer p3d-dough d2" aria-hidden="true"></div>
-              <div class="p3d-layer p3d-dough d3" aria-hidden="true"></div>
-              <div class="p3d-layer p3d-dough d4" aria-hidden="true"></div>
-
-              <!-- Photorealistic Top Surface (updates live per selected flavor!) -->
-              <div class="p3d-layer p3d-top-face" id="p3d-top-face">
-                <img src="assets/pizza-meat-lover.jpg" alt="Tampilan 3D Pizza Bunds Pizza yang dapat diputar" id="p3d-texture-img" draggable="false">
-                <div class="p3d-specular" id="p3d-specular" aria-hidden="true"></div>
-              </div>
-
-              <!-- Dynamic 3D Sculpted Extra Bite Rim Ring (keju / sosis / nugget / original) -->
-              <div class="p3d-layer p3d-crust-ring is-keju" id="p3d-crust-ring" aria-hidden="true"></div>
-
-              <!-- 3D Floating Depth Garnish & Price Tag -->
-              <div class="p3d-float-tag p3d-tag-left" aria-hidden="true">🧀 Tarik &amp; Putar 360°</div>
-              <div class="p3d-float-tag p3d-tag-right" id="p3d-price-float">Rp77.150</div>
-            </div>
-
-            <span class="p3d-drag-hint" aria-hidden="true">↔ Seret untuk memutar &amp; memiringkan 3D Pizza</span>
-          </div>
-
-          <!-- 3D Flavor & Extra Bite Live Controls -->
-          <div class="pizza3d-controls">
-            <div class="p3d-row">
-              <span class="p3d-row-label">Rasa 3D:</span>
-              <div class="p3d-pills" id="p3d-flavor-pills" role="group" aria-label="Ganti rasa pizza 3D">
-                <button type="button" class="p3d-pill is-active" data-p3d-flavor="meat-lover" aria-pressed="true">Meat Lover</button>
-                <button type="button" class="p3d-pill" data-p3d-flavor="cheesy-lover" aria-pressed="false">Double Mozza</button>
-                <button type="button" class="p3d-pill" data-p3d-flavor="reg-smokedbeef" aria-pressed="false">Smokedbeef</button>
-                <button type="button" class="p3d-pill" data-p3d-flavor="reg-ayam-lada" aria-pressed="false">Ayam Lada</button>
-                <button type="button" class="p3d-pill" data-p3d-flavor="reg-sosis-jumbo" aria-pressed="false">Sosis Jumbo</button>
-              </div>
-            </div>
-
-            <div class="p3d-row">
-              <span class="p3d-row-label">Pinggiran:</span>
-              <div class="p3d-pills" id="p3d-crust-pills" role="group" aria-label="Ganti pinggiran Extra Bite pada pizza 3D">
-                <button type="button" class="p3d-pill" data-p3d-crust="none" aria-pressed="false">Original</button>
-                <button type="button" class="p3d-pill is-active" data-p3d-crust="bite-keju" aria-pressed="true">Keju Lumer</button>
-                <button type="button" class="p3d-pill" data-p3d-crust="bite-sosis" aria-pressed="false">Sosis</button>
-                <button type="button" class="p3d-pill" data-p3d-crust="bite-nugget" aria-pressed="false">Nugget</button>
-              </div>
-            </div>
-
-            <div class="p3d-footer">
-              <button type="button" class="btn btn-gold btn-full" id="p3d-order-current">
-                Pesan Pizza 3D Ini &rarr;
+    <!-- 1. HERO BANNER + FLOATING INSTANT ORDER MODE BAR + 7 CIRCULAR CATEGORIES (Mockup 1) -->
+    <section class="hero-market" id="beranda" tabindex="-1">
+      <div class="container">
+        <div class="hero-banner-card" data-reveal="up">
+          <div class="hero-banner-copy">
+            <span class="hero-promo-pill">★ DUETSEGAR Hemat Rp8.000</span>
+            <h1>Keju Lumer 24 cm, Pesan Online Tanpa Antre!</h1>
+            <p class="hero-banner-sub">
+              Mulai <strong>Rp30.600</strong> · Ambil hangat dengan <strong>Tiket QR</strong> di Ruko Mandiri A3 atau kirim kurir lokal Krian–Sidoarjo.
+            </p>
+            <div class="hero-banner-actions">
+              <a href="#menu" class="btn btn-gold">Pesan Sekarang &rarr;</a>
+              <button type="button" class="btn btn-white-solid" id="hero-popular-btn">Lihat Menu Populer</button>
+              <button type="button" class="btn btn-hero-ghost" id="open-3d-preview-btn" aria-label="Buka pratinjau interaktif 3D Pizza 360 derajat">
+                🔄 3D Pizza 360°
               </button>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- 4 Savory Pillar Cards + Member Stamp Preview Strip -->
-      <div class="container pillar-strip" data-reveal="up" aria-label="Sorotan empat lini produk utama">
-        <button type="button" class="pillar-card" data-jump-tab="premium">
-          <img src="assets/pizza-meat-lover.jpg" alt="" width="120" height="90" loading="lazy">
-          <div>
-            <strong>Pizza Premium Mozza</strong>
-            <span>8 varian · Rp55.900–Rp59.850</span>
+          <div class="hero-banner-visual">
+            <img src="assets/hero-v5-trio.jpg" alt="Pizza 24 cm keju mozzarella lumer ditarik, Mam Salad buah keju dingin, dan es Sinom khas Jawa Timur" width="840" height="472" fetchpriority="high">
           </div>
-        </button>
-        <button type="button" class="pillar-card" data-jump-tab="reguler">
-          <img src="assets/pizza-smoked-beef.jpg" alt="" width="120" height="90" loading="lazy">
-          <div>
-            <strong>Pizza Reguler Hemat</strong>
-            <span>4 varian · Mulai Rp30.600</span>
+        </div>
+
+        <!-- Floating Instant Order Mode Bar (Overlapping Hero Bottom — Mockup 1) -->
+        <div class="order-mode-bar" id="order-mode-bar" data-reveal="up">
+          <div class="mode-tabs-group" role="tablist" aria-label="Pilih cara pemesanan">
+            <button type="button" class="mode-tab is-active" data-mode-tab="pickup" aria-selected="true">Ambil di Outlet (Anti-Antre)</button>
+            <button type="button" class="mode-tab" data-mode-tab="delivery" aria-selected="false">Kurir Lokal Krian</button>
+            <button type="button" class="mode-tab" data-mode-tab="otr" aria-selected="false">Radar Mobil OTR</button>
+            <button type="button" class="mode-tab" data-mode-tab="catering" aria-selected="false">PO Acara Grosir</button>
           </div>
-        </button>
-        <button type="button" class="pillar-card" data-jump-tab="salad">
-          <img src="assets/mam-salad-buah.jpg" alt="" width="120" height="90" loading="lazy">
-          <div>
-            <strong>Mam Salad Segar</strong>
-            <span>Ready chiller (+0 mnt antre)</span>
+
+          <div class="mode-bar-right">
+            <div class="oven-live-chip" id="hero-queue-summary" aria-live="polite">
+              Antrean Oven: <strong>5 Loyang</strong> · Estimasi <strong>±25 Mnt</strong>
+            </div>
+            <a href="#pesan-online" class="btn btn-primary btn-sm" id="btn-jump-slot">Kunci Slot Jam &rarr;</a>
           </div>
-        </button>
-        <button type="button" class="pillar-card pillar-loyalty" id="open-loyalty-shortcut">
-          <img src="assets/minum-sinom.jpg" alt="" width="120" height="90" loading="lazy">
-          <div>
-            <strong>Kartu Stempel 5&times;</strong>
-            <span id="pillar-stamp-label">Gratis Mam Salad / Sinom!</span>
-          </div>
-        </button>
+        </div>
+
+        <!-- 7 Circular Photorealistic Quick Categories (Mockup 1) -->
+        <div class="quick-cat-strip" data-reveal="up" aria-label="Kategori cepat menu Bunds Pizza dan Mam Salad">
+          <button type="button" class="quick-cat-btn" data-quick-cat="hot-deals">
+            <span class="qcat-ring is-hot">
+              <img src="assets/pizza-cheese-pull.jpg" alt="" width="76" height="76">
+              <span class="qcat-flame" aria-hidden="true">🔥</span>
+            </span>
+            <span>Hot Deals</span>
+          </button>
+          <button type="button" class="quick-cat-btn" data-quick-cat="premium">
+            <span class="qcat-ring"><img src="assets/pizza-meat-lover.jpg" alt="" width="76" height="76"></span>
+            <span>Pizza Premium</span>
+          </button>
+          <button type="button" class="quick-cat-btn" data-quick-cat="reguler">
+            <span class="qcat-ring"><img src="assets/pizza-smoked-beef.jpg" alt="" width="76" height="76"></span>
+            <span>Pizza Reguler</span>
+          </button>
+          <button type="button" class="quick-cat-btn" data-quick-cat="extra-bite">
+            <span class="qcat-ring"><img src="assets/crust-keju.jpg" alt="" width="76" height="76"></span>
+            <span>Extra Bite</span>
+          </button>
+          <button type="button" class="quick-cat-btn" data-quick-cat="mix-4">
+            <span class="qcat-ring"><img src="assets/pizza-rame-rame.jpg" alt="" width="76" height="76"></span>
+            <span>Mix 4 Rasa</span>
+          </button>
+          <button type="button" class="quick-cat-btn" data-quick-cat="salad">
+            <span class="qcat-ring is-fresh"><img src="assets/mam-salad-buah.jpg" alt="" width="76" height="76"></span>
+            <span>Mam Salad</span>
+          </button>
+          <button type="button" class="quick-cat-btn" data-quick-cat="minuman">
+            <span class="qcat-ring is-fresh"><img src="assets/minum-sinom.jpg" alt="" width="76" height="76"></span>
+            <span>Sinom</span>
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- 2. PEMESANAN ONLINE ANTI-ANTRE & LIVE KITCHEN QUEUE -->
-    <section class="queue-order-section" id="pesan-online" tabindex="-1" aria-labelledby="queue-order-heading">
-      <div class="container">
-        <div class="section-intro-wide" data-reveal="up">
-          <div>
-            <p class="eyebrow">Pemesanan Online Anti-Antre · Live Kitchen Queue</p>
-            <h2 id="queue-order-heading">Cek antrean oven &amp; kunci jam ambil sebelum berangkat</h2>
-            <p class="section-desc">
-              Perkiraan waktu jadi dihitung otomatis dari <strong>jumlah loyang di oven</strong> ditambah <strong>isi keranjangmu</strong>. Setelah dikunci, kamu langsung menerima <strong>Tiket Antrean Digital + QR Pickup</strong>.
-            </p>
-          </div>
-          <div class="intro-right-btns">
-            <button type="button" class="btn btn-secondary" id="open-ticket-from-section" hidden>Lihat Tiket Aktifmu</button>
-            <button type="button" class="btn btn-secondary" id="open-kds-demo-btn">Uji Dashboard Dapur (Mode Demo)</button>
-          </div>
-        </div>
+    <!-- 2. MAIN 2-COLUMN E-COMMERCE ORDERING WORKSPACE (70% LEFT + 30% STICKY LIVE CART — Mockup 2) -->
+    <section class="order-workspace-section" id="order-workspace">
+      <div class="container workspace-2col">
+        <!-- LEFT COLUMN: Extra Bite 4 Real Photos + Live Queue & Slots + Clean White Catalog -->
+        <div class="workspace-main-col">
 
-        <div class="queue-workspace">
-          <div class="queue-left-col" data-reveal="left">
-            <!-- Card A: Live Kitchen Queue -->
-            <article class="queue-card" aria-labelledby="live-queue-title">
-              <div class="queue-card-head">
-                <div class="queue-title-wrap">
-                  <span class="queue-icon" aria-hidden="true">🔥</span>
-                  <div>
-                    <h3 id="live-queue-title">Live Kitchen Queue</h3>
-                    <p class="queue-sub">Outlet Ruko Mandiri Residence Blok A3 · Kapasitas 3 loyang/batch</p>
-                  </div>
-                </div>
+          <!-- A. UPGRADE PINGGIRAN LOYANG 24 CM — EXTRA BITE (4 Real Close-Up Studio Photos, Mockup 2) -->
+          <section class="ws-block extrabite-block" id="extra-bite" tabindex="-1" aria-labelledby="extrabite-heading" data-reveal="up">
+            <div class="ws-block-head">
+              <div>
+                <h2 id="extrabite-heading">Upgrade Pinggiran Loyang 24 cm — Extra Bite</h2>
+                <p class="section-desc">Pilih variasi crust dengan foto asli di bawah — pilihanmu otomatis diterapkan saat menambah pizza ke keranjang.</p>
+              </div>
+              <button type="button" class="btn-chip-ghost" id="eb-preview-3d">🔄 Lihat di 3D Pizza</button>
+            </div>
+
+            <div class="extrabite-cards-4" id="extrabite-cards-grid" role="radiogroup" aria-labelledby="extrabite-heading"></div>
+
+            <div class="extrabite-active-strip" id="extrabite-inspector" aria-live="polite">
+              <div class="eb-strip-text">
+                <strong id="eb-insp-title">Dipilih: Extra Bite Keju Lumer (+Rp17.300 · Estimasi Oven +2 Menit)</strong>
+                <span id="eb-insp-tip">Paling nikmat dipasangkan dengan Pizza Meat Lover atau Beef Pepperoni selagi panas.</span>
+              </div>
+              <button type="button" class="btn-chip-sm" id="eb-apply-and-browse">Pilih Pizza Sekarang &darr;</button>
+            </div>
+          </section>
+
+          <!-- B. LIVE KITCHEN QUEUE & TIME-SLOT PICKER (Anti-Antre Engine) -->
+          <section class="ws-block queue-compact-block" id="pesan-online" tabindex="-1" aria-labelledby="queue-order-heading" data-reveal="up">
+            <div class="ws-block-head">
+              <div>
+                <span class="eyebrow">Live Kitchen Queue &amp; Slot Ambil</span>
+                <h2 id="queue-order-heading">Antrean Oven &amp; Pilih Jam Ambil / Kirim</h2>
+              </div>
+              <div class="queue-head-actions">
                 <span class="load-badge" id="queue-load-badge">Normal</span>
+                <button type="button" class="btn-chip-ghost" id="open-ticket-from-section" hidden>Lihat Tiket QR</button>
+                <button type="button" class="btn-chip-ghost" id="open-kds-demo-btn">🔥 Dashboard Dapur (Demo)</button>
               </div>
+            </div>
 
-              <div class="oven-progress-wrap">
-                <div class="oven-progress-labels">
-                  <label for="oven-load-progress" id="oven-queue-text">Antrean Dapur: <strong>5 Loyang</strong></label>
-                  <span id="oven-eta-headline" class="tabular">Perkiraan Jadi: <strong>±25 Menit</strong></span>
-                </div>
-                <progress id="oven-load-progress" class="oven-progress" max="12" value="5"></progress>
+            <div class="queue-live-box">
+              <div class="oven-progress-labels">
+                <label for="oven-load-progress" id="oven-queue-text">Antrean Dapur: <strong>5 Loyang</strong></label>
+                <span id="oven-eta-headline" class="tabular">Perkiraan Jadi: <strong>±25 Menit</strong></span>
               </div>
+              <progress id="oven-load-progress" class="oven-progress" max="12" value="5"></progress>
 
-              <div class="eta-callout" aria-live="polite">
+              <div class="eta-compact-row" aria-live="polite">
                 <div>
                   <span class="eta-label">Estimasi Pesananmu Matang</span>
                   <strong class="eta-clock tabular" id="eta-ready-clock">Siap pkl 15:10 WIB</strong>
@@ -341,83 +264,156 @@
                 </p>
               </div>
 
-              <div class="sim-bar" role="group" aria-label="Simulasi kondisi antrean dapur">
-                <span class="sim-label">Simulasi beban oven:</span>
+              <div class="sim-bar" role="group" aria-label="Simulasi beban oven">
+                <span class="sim-label">Simulasi kondisi oven:</span>
                 <div class="sim-pills">
                   <button type="button" class="sim-btn" data-sim-load="2" aria-pressed="false">Sepi (2 loyang)</button>
                   <button type="button" class="sim-btn is-active" data-sim-load="5" aria-pressed="true">Normal (5 loyang)</button>
                   <button type="button" class="sim-btn" data-sim-load="10" aria-pressed="false">Ramai Sore (10 loyang)</button>
                 </div>
               </div>
-            </article>
+            </div>
 
-            <!-- Card B: Time-Slot Picker -->
-            <article class="queue-card" aria-labelledby="timeslot-title">
-              <div class="slot-card-head">
+            <div class="slot-picker-wrap">
+              <div class="slot-picker-head">
                 <div>
-                  <h3 id="timeslot-title">Pilih Jam Ambil / Kirim</h3>
-                  <p class="queue-sub">Maksimal 6 loyang per slot 30 menit agar tidak terjadi antrean panjang.</p>
+                  <h3>Kunci Slot Jam (Maks. 6 loyang / 30 menit)</h3>
+                  <p class="slot-note" id="selected-slot-summary" aria-live="polite"></p>
                 </div>
                 <div class="day-switch" role="group" aria-label="Pilih hari pemesanan">
                   <button type="button" class="day-switch-btn is-active" data-order-day="today" aria-pressed="true">Hari Ini</button>
                   <button type="button" class="day-switch-btn" data-order-day="tomorrow" aria-pressed="false">Besok (PO)</button>
                 </div>
               </div>
-
-              <div class="slots-grid" id="timeslots-grid" role="radiogroup" aria-labelledby="timeslot-title"></div>
-              <p class="slot-note" id="selected-slot-summary" aria-live="polite"></p>
-            </article>
-          </div>
-
-          <!-- Right Column: Online Summary & Lock Form -->
-          <aside class="queue-summary-card" data-reveal="right" aria-labelledby="online-summary-title">
-            <div class="summary-head">
-              <h3 id="online-summary-title">Ringkasan Pesanan Online</h3>
-              <button type="button" class="btn-link-sm" id="edit-cart-from-online">Ubah Detail &amp; Voucher</button>
+              <div class="slots-grid" id="timeslots-grid" role="radiogroup" aria-label="Pilihan slot jam ambil atau kirim"></div>
             </div>
+          </section>
 
-            <div class="emergency-closed-banner" id="emergency-closed-banner" hidden>
-              <strong>Outlet Sedang Mode Istirahat (Diatur Owner)</strong>
-              <p>Pemesanan baru sementara dijeda — silakan pilih slot <strong>Besok (PO)</strong> atau aktifkan kembali dari Dashboard Owner.</p>
-            </div>
-
-            <div id="online-empty-box" class="online-empty">
-              <p>Keranjangmu masih kosong. Pilih menu di katalog atau langsung coba duet terlaris pelanggan:</p>
-              <button type="button" class="btn btn-secondary btn-full" id="quick-fill-sample-order">
-                + Isi Paket Populer (Pizza + Mam Salad + Sinom)
-              </button>
-              <a href="#menu" class="btn-link-sm">Atau pilih sendiri dari 22 menu &darr;</a>
-            </div>
-
-            <div id="online-thumbs-wrap" hidden>
-              <div class="online-thumbs" id="online-thumbs-grid"></div>
-              <div class="online-mini-totals">
-                <div class="mini-row">
-                  <span>Slot Terpilih</span>
-                  <strong id="online-slot-readout" class="tabular">Secepatnya</strong>
-                </div>
-                <div class="mini-row">
-                  <span>Estimasi Siap / Tiba</span>
-                  <strong id="online-eta-readout" class="tabular text-fresh">±25 menit</strong>
-                </div>
-                <div class="mini-row" id="online-voucher-row" hidden>
-                  <span>Voucher Aktif</span>
-                  <strong id="online-voucher-val" class="tabular text-fresh">-Rp0</strong>
-                </div>
-                <div class="mini-row mini-row-total">
-                  <span>Total Estimasi</span>
-                  <strong id="online-total-readout" class="tabular">Rp0</strong>
+          <!-- C. CLEAN WHITE MENU CATALOG (22 Menu + Ready Chiller Green Badges + Sold Out Sync, Mockup 2) -->
+          <section class="ws-block menu-block" id="menu" tabindex="-1" aria-labelledby="menu-heading" data-reveal="up">
+            <div class="menu-header">
+              <div>
+                <h2 id="menu-heading">Menu Favorit &amp; Katalog Lengkap (22 Menu)</h2>
+                <p class="section-desc">Harga transparan standar outlet Ruko A3 · status stok sinkron real-time dari Kasir/Owner.</p>
+              </div>
+              <div class="menu-tools">
+                <search class="menu-search">
+                  <label for="menu-search-input" class="visually-hidden">Cari nama menu atau topping</label>
+                  <input type="search" id="menu-search-input" name="q" placeholder="Cari pizza, mozzarella, salad, sinom..." autocomplete="off" spellcheck="false" enterkeyhint="search">
+                </search>
+                <div class="sort-wrap">
+                  <label for="menu-sort" class="visually-hidden">Urutkan menu</label>
+                  <select id="menu-sort" name="sort">
+                    <option value="featured">Urut: Rekomendasi</option>
+                    <option value="price-asc">Harga: Termurah</option>
+                    <option value="price-desc">Harga: Termahal</option>
+                    <option value="popular">Paling Laris</option>
+                  </select>
                 </div>
               </div>
             </div>
 
-            <form id="quick-online-form" class="online-form" novalidate aria-labelledby="online-summary-title">
+            <div class="tabs-wrapper">
+              <div class="tablist" role="tablist" aria-label="Kategori menu Bunds Pizza dan Mam Salad">
+                <button type="button" role="tab" id="tab-all" aria-selected="true" tabindex="0" data-category="all">Semua Menu (22)</button>
+                <button type="button" role="tab" id="tab-premium" aria-selected="false" tabindex="-1" data-category="premium">Pizza Premium (8)</button>
+                <button type="button" role="tab" id="tab-reguler" aria-selected="false" tabindex="-1" data-category="reguler">Pizza Reguler (4)</button>
+                <button type="button" role="tab" id="tab-paket" aria-selected="false" tabindex="-1" data-category="paket">Paket &amp; Mix 4 (4)</button>
+                <button type="button" role="tab" id="tab-salad" aria-selected="false" tabindex="-1" data-category="salad">Mam Salad (3)</button>
+                <button type="button" role="tab" id="tab-minuman" aria-selected="false" tabindex="-1" data-category="minuman">Minuman &amp; Sinom (3)</button>
+              </div>
+            </div>
+
+            <div class="filter-bar" role="group" aria-label="Filter cepat atribut menu">
+              <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">Semua</button>
+              <button type="button" class="filter-chip" data-filter="bestseller" aria-pressed="false">Terlaris</button>
+              <button type="button" class="filter-chip" data-filter="mozza" aria-pressed="false">Mozzarella</button>
+              <button type="button" class="filter-chip" data-filter="hemat" aria-pressed="false">Hemat &lt; Rp45rb</button>
+              <button type="button" class="filter-chip" data-filter="ramah-anak" aria-pressed="false">Ramah Anak</button>
+              <button type="button" class="filter-chip" data-filter="segar" aria-pressed="false">Segar / Chiller</button>
+              <button type="button" class="filter-chip" data-filter="favorites" aria-pressed="false">Favoritku (<span id="fav-filter-count">0</span>)</button>
+            </div>
+
+            <div class="category-note" id="category-note" aria-live="polite"></div>
+            <div class="menu-grid" id="menu-grid" role="tabpanel" aria-labelledby="tab-all"></div>
+
+            <div class="menu-empty" id="menu-empty" hidden>
+              <p>Tidak ada menu yang cocok dengan pencarian atau filtermu.</p>
+              <button type="button" class="btn btn-secondary" id="reset-menu-filters">Reset Pencarian &amp; Filter</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT STICKY COLUMN: KERANJANG & ESTIMASI OVEN + KARTU STEMPEL (Mockup 2!) -->
+        <aside class="sticky-cart-sidebar" id="sticky-cart-panel" aria-labelledby="online-summary-title">
+          <div class="sc-card">
+            <div class="sc-head">
+              <h2 id="online-summary-title">🛒 Keranjang &amp; Estimasi Oven</h2>
+              <button type="button" class="btn-link-sm" id="edit-cart-from-online">Detail</button>
+            </div>
+
+            <div class="sc-slot-pill" id="sc-slot-pill">
+              <span aria-hidden="true">📍</span>
+              <span id="online-slot-readout">Ambil Ruko A3 · Secepatnya</span>
+            </div>
+
+            <div class="sc-oven-box" aria-live="polite">
+              <div class="sc-oven-top">
+                <span class="sc-oven-icon" aria-hidden="true">🔥</span>
+                <div>
+                  <strong id="online-eta-readout" class="tabular">Estimasi Siap ±25 Menit</strong>
+                  <small id="sc-eta-sub">Sinkron dengan antrean oven Ruko A3</small>
+                </div>
+              </div>
+              <progress id="sc-oven-progress" class="oven-progress is-sepi" max="12" value="5"></progress>
+            </div>
+
+            <div class="emergency-closed-banner" id="emergency-closed-banner" hidden>
+              <strong>Outlet Mode Istirahat (Diatur Owner)</strong>
+              <p>Pesanan hari ini dijeda — pilih <strong>Besok (PO)</strong> atau buka dari Dashboard Owner.</p>
+            </div>
+
+            <!-- Empty Cart Callout -->
+            <div id="online-empty-box" class="online-empty">
+              <p>Keranjang masih kosong. Coba duet terlaris pelanggan (otomatis dapat diskon Rp8.000):</p>
+              <button type="button" class="btn btn-secondary btn-full btn-sm" id="quick-fill-sample-order">
+                + Isi Duet Populer (Pizza + Salad + Sinom)
+              </button>
+            </div>
+
+            <!-- Live Itemized Cart inside Sticky Sidebar -->
+            <div id="online-thumbs-wrap" hidden>
+              <ul class="sc-items-list" id="sc-items-list"></ul>
+
+              <div class="sc-upsell" id="sc-upsell-box" hidden>
+                <span id="sc-upsell-text">Tambah Mam Salad Cup (+0 mnt) &amp; hemat Rp8.000!</span>
+                <button type="button" class="btn-chip-sm" id="sc-upsell-btn">+ Tambah</button>
+              </div>
+
+              <div class="sc-voucher-chip" id="online-voucher-row" hidden>
+                <span aria-hidden="true">✓</span>
+                <strong id="online-voucher-val">DUETSEGAR -Rp8.000</strong>
+              </div>
+            </div>
+
+            <!-- Fresh Green Member Loyalty Stamp Card (Mockup 2!) -->
+            <div class="sc-loyalty-card" id="sc-loyalty-box">
+              <div class="sc-loyalty-head">
+                <strong>Kartu Stempel Member</strong>
+                <span id="sc-stamp-ratio" class="tabular">3/5 Stempel</span>
+              </div>
+              <div class="sc-stamps-row" id="sc-stamps-row" aria-label="Progres kartu stempel loyalitas"></div>
+              <button type="button" class="sc-claim-btn" id="sc-claim-loyalty-btn" hidden>🎁 Klaim Mam Salad Gratis!</button>
+            </div>
+
+            <!-- Inline Quick Order Form (Zero Forced Login!) -->
+            <form id="quick-online-form" class="sc-form" novalidate aria-labelledby="online-summary-title">
               <fieldset class="radio-fieldset">
-                <legend>Metode Ambil / Kirim</legend>
+                <legend class="visually-hidden">Metode Ambil atau Kirim</legend>
                 <div class="segmented-2">
                   <label class="seg-option">
                     <input type="radio" name="onlineFulfillment" value="Ambil di Outlet (Ruko Mandiri A3)" checked>
-                    <span>Ambil di Outlet</span>
+                    <span>Ambil Ruko A3</span>
                   </label>
                   <label class="seg-option">
                     <input type="radio" name="onlineFulfillment" value="Kirim Kurir Lokal">
@@ -438,7 +434,7 @@
               </div>
 
               <fieldset class="radio-fieldset">
-                <legend>Pembayaran</legend>
+                <legend class="visually-hidden">Metode Pembayaran</legend>
                 <div class="segmented-3">
                   <label class="seg-option">
                     <input type="radio" name="onlinePayment" value="QRIS" checked>
@@ -446,7 +442,7 @@
                   </label>
                   <label class="seg-option">
                     <input type="radio" name="onlinePayment" value="Bayar di Outlet / COD">
-                    <span>Bayar di Outlet</span>
+                    <span>Kasir/COD</span>
                   </label>
                   <label class="seg-option">
                     <input type="radio" name="onlinePayment" value="Transfer Bank">
@@ -457,158 +453,59 @@
 
               <div class="form-field">
                 <label for="online-customer-name">Nama pemesan <span aria-hidden="true">*</span></label>
-                <input type="text" id="online-customer-name" required minlength="2" maxlength="60" autocomplete="name" placeholder="Nama untuk tiket antrean digital" aria-describedby="online-name-error">
+                <input type="text" id="online-customer-name" required minlength="2" maxlength="60" autocomplete="name" placeholder="Nama untuk Tiket QR" aria-describedby="online-name-error">
                 <span class="field-error" id="online-name-error" aria-live="polite"></span>
               </div>
 
               <div class="form-field" id="online-address-wrap" hidden>
                 <label for="online-customer-address">Alamat &amp; patokan <span aria-hidden="true">*</span></label>
-                <textarea id="online-customer-address" rows="2" maxlength="250" autocomplete="street-address" placeholder="Nama jalan/perumahan, blok, nomor rumah &amp; patokan" aria-describedby="online-address-error"></textarea>
+                <textarea id="online-customer-address" rows="2" maxlength="250" autocomplete="street-address" placeholder="Perumahan/jalan, blok, nomor rumah &amp; patokan" aria-describedby="online-address-error"></textarea>
                 <span class="field-error" id="online-address-error" aria-live="polite"></span>
               </div>
 
+              <div class="sc-total-row">
+                <span>Total</span>
+                <strong id="online-total-readout" class="tabular">Rp0</strong>
+              </div>
+
               <button type="submit" class="btn btn-primary btn-full" id="lock-queue-submit-btn">
-                Kunci Antrean &amp; Pesan Online
+                🎫 Kunci Antrean &amp; Dapat QR
               </button>
-              <p class="online-footnote">
-                Terbit <strong>Tiket #BP + QR Pickup</strong>, otomatis masuk ke <strong>Dapur KDS</strong> &amp; +1 Stempel Member!
-              </p>
+              <p class="online-footnote">Tanpa wajib daftar akun · langsung masuk <strong>Dapur KDS</strong> &amp; +1 Stempel!</p>
             </form>
-          </aside>
-        </div>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <!-- 3. UPGRADED EXTRA BITE SECTION — 4 REAL CLOSE-UP PHOTOS + ANIMATED INTERACTIVE INSPECTOR -->
-    <section class="extra-bite-section" id="extra-bite" tabindex="-1" aria-labelledby="extrabite-heading">
-      <div class="container">
-        <div class="section-intro-wide" data-reveal="up">
-          <div>
-            <p class="eyebrow">Panduan Foto Nyata Pinggiran Extra Bite · Loyang 24 cm</p>
-            <h2 id="extrabite-heading">Upgrade pinggiran loyang 24 cm sesuai selera</h2>
-            <p class="section-desc">
-              Klik salah satu dari 4 foto pinggiran di bawah untuk melihat karakter rasa, tingkat gurih &amp; lumer, tambahan waktu oven, lalu langsung terapkan ke <strong>3D Pizza</strong> maupun pilihan menumu.
-            </p>
-          </div>
-          <span class="extrabite-pill">🧀 Klik Kartu untuk Pratinjau &amp; Terapkan</span>
-        </div>
-
-        <div class="extrabite-grid" id="extrabite-cards-grid" role="radiogroup" aria-labelledby="extrabite-heading"></div>
-
-        <div class="extrabite-inspector" id="extrabite-inspector" data-reveal="up" aria-live="polite">
-          <div class="extrabite-insp-left">
-            <img id="eb-insp-img" src="assets/crust-keju.jpg" alt="Pinggiran Extra Bite pilihan" width="120" height="88">
-            <div>
-              <strong id="eb-insp-title">Dipilih: Extra Bite Keju Lumer (+Rp17.300 · Estimasi Oven +2 Menit)</strong>
-              <p id="eb-insp-tip">Tips dapur: Paling nikmat dipasangkan dengan Pizza Meat Lover atau Beef Pepperoni selagi panas.</p>
-            </div>
-          </div>
-          <div class="extrabite-insp-actions">
-            <button type="button" class="btn btn-primary" id="eb-apply-and-browse">Terapkan &amp; Pilih Pizza &rarr;</button>
-            <button type="button" class="btn btn-oven-outline" id="eb-preview-3d">Lihat di 3D Pizza</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. INTERACTIVE VISUAL MENU CATALOG (WITH REAL-TIME SOLD-OUT STOCK SYNC) -->
-    <section class="menu-section" id="menu" tabindex="-1" aria-labelledby="menu-heading">
-      <div class="container">
-        <div class="menu-header" data-reveal="up">
-          <div>
-            <p class="eyebrow">Katalog Visual Lengkap (22 Menu)</p>
-            <h2 id="menu-heading">Pilih menu hangat &amp; Mam Salad segar, atur topping sesukamu</h2>
-            <p class="section-desc">
-              Setiap pilihan langsung memperbarui estimasi waktu jadi dan menyinkronkan status stok harian dari Dashboard Kasir/Dapur.
-            </p>
-          </div>
-
-          <div class="menu-tools">
-            <search class="menu-search">
-              <label for="menu-search-input" class="visually-hidden">Cari nama menu atau topping</label>
-              <input
-                type="search"
-                id="menu-search-input"
-                name="q"
-                placeholder="Cari menu (mozzarella, pepperoni, salad, sinom)..."
-                autocomplete="off"
-                autocorrect="off"
-                spellcheck="false"
-                enterkeyhint="search"
-              >
-            </search>
-            <div class="sort-wrap">
-              <label for="menu-sort" class="visually-hidden">Urutkan menu</label>
-              <select id="menu-sort" name="sort">
-                <option value="featured">Urut: Rekomendasi</option>
-                <option value="price-asc">Harga: Termurah</option>
-                <option value="price-desc">Harga: Termahal</option>
-                <option value="popular">Paling Laris</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="tabs-wrapper">
-          <div class="tablist" role="tablist" aria-label="Kategori menu Bunds Pizza dan Mam Salad">
-            <button type="button" role="tab" id="tab-all" aria-selected="false" tabindex="-1" data-category="all">Semua Menu (22)</button>
-            <button type="button" role="tab" id="tab-premium" aria-selected="true" tabindex="0" data-category="premium">Pizza Premium (8)</button>
-            <button type="button" role="tab" id="tab-reguler" aria-selected="false" tabindex="-1" data-category="reguler">Pizza Reguler (4)</button>
-            <button type="button" role="tab" id="tab-paket" aria-selected="false" tabindex="-1" data-category="paket">Paket Hemat &amp; Rame (4)</button>
-            <button type="button" role="tab" id="tab-salad" aria-selected="false" tabindex="-1" data-category="salad">Mam Salad &amp; Schotel (3)</button>
-            <button type="button" role="tab" id="tab-minuman" aria-selected="false" tabindex="-1" data-category="minuman">Minuman &amp; Sinom (3)</button>
-          </div>
-        </div>
-
-        <div class="filter-bar" role="group" aria-label="Filter cepat atribut menu">
-          <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">Semua</button>
-          <button type="button" class="filter-chip" data-filter="bestseller" aria-pressed="false">Terlaris</button>
-          <button type="button" class="filter-chip" data-filter="mozza" aria-pressed="false">Keju Mozzarella</button>
-          <button type="button" class="filter-chip" data-filter="hemat" aria-pressed="false">Hemat &lt; Rp45rb</button>
-          <button type="button" class="filter-chip" data-filter="ramah-anak" aria-pressed="false">Ramah Anak</button>
-          <button type="button" class="filter-chip" data-filter="segar" aria-pressed="false">Segar / Dingin</button>
-          <button type="button" class="filter-chip" data-filter="favorites" aria-pressed="false">Favoritku (<span id="fav-filter-count">0</span>)</button>
-        </div>
-
-        <div class="category-note" id="category-note" aria-live="polite"></div>
-
-        <div class="menu-grid" id="menu-grid" role="tabpanel" aria-labelledby="tab-premium"></div>
-
-        <div class="menu-empty" id="menu-empty" hidden>
-          <p>Tidak ada menu yang cocok dengan filter atau pencarianmu.</p>
-          <button type="button" class="btn btn-secondary" id="reset-menu-filters">Reset Pencarian &amp; Filter</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. INTERACTIVE 4-SLOT MIX BUILDER FOR PAKET RAME-RAME -->
+    <!-- 3. INTERACTIVE 4-SLOT MIX BUILDER (PAKET RAME-RAME) -->
     <section class="builder-section" id="paket-builder" tabindex="-1" aria-labelledby="builder-heading">
       <div class="container">
         <div class="builder-grid">
           <div class="builder-visual" data-reveal="left">
-            <p class="eyebrow">Fitur Favorit Pembeli Grup</p>
+            <p class="eyebrow">Mix 4 Rasa dalam 1 Kotak</p>
             <h2 id="builder-heading">Rakit sendiri 4 rasa dalam 1 Box Paket Rame-Rame</h2>
             <p class="section-desc">
-              Tentukan langsung isi <strong>4 pizza ukuran small</strong> untuk kotak sharing kamu di sini. Harga tetap hemat <strong>Rp77.150 / box</strong>.
+              Terinspirasi kemudahan *Box Builder* modern: pilih langsung isi <strong>4 pizza ukuran small</strong> untuk kumpul keluarga atau teman. Harga tetap hemat <strong>Rp77.150 / box</strong>.
             </p>
 
             <div class="box-preview" aria-label="Pratinjau visual isi 4 slot Paket Rame-Rame">
               <div class="box-preview-header">
                 <span>Pratinjau Kotak (4 Pizza Small)</span>
-                <span class="box-tag">Total Rp77.150</span>
+                <span class="box-tag">Rp77.150 / Box</span>
               </div>
               <div class="box-slots-grid" id="box-preview-grid"></div>
             </div>
 
             <figure class="box-real-photo">
-              <img src="assets/pizza-rame-rame.jpg" alt="Foto asli penyajian 1 kotak Paket Rame-Rame Bunds Pizza berisi 4 pizza ukuran small berbeda topping" width="800" height="600" loading="lazy">
-              <figcaption>Contoh penyajian nyata 1 box isi 4 pizza ukuran small (mix rasa).</figcaption>
+              <img src="assets/pizza-rame-rame.jpg" alt="Foto penyajian nyata 1 kotak Paket Rame-Rame isi 4 pizza ukuran small" width="800" height="600" loading="lazy">
+              <figcaption>Contoh penyajian nyata 1 box isi 4 pizza ukuran small mix rasa.</figcaption>
             </figure>
           </div>
 
           <form class="builder-controls" id="ramerame-builder-form" data-reveal="right" aria-labelledby="builder-heading">
             <h3>Pilih Topping untuk Setiap Slot</h3>
-            <p class="builder-hint">Kamu bisa pilih 4 rasa berbeda semua, atau gandakan rasa favorit anak-anak.</p>
+            <p class="builder-hint">Bebas pilih 4 rasa berbeda semua atau gandakan favorit anak-anak.</p>
 
             <div class="slot-select-list" id="slot-select-list"></div>
 
@@ -636,104 +533,26 @@
       </div>
     </section>
 
-    <!-- 6. EVENT PORTION CALCULATOR + WHOLESALE B2B DISCOUNT -->
-    <section class="calculator-section" id="kalkulator" tabindex="-1" aria-labelledby="calc-heading">
-      <div class="container">
-        <div class="calc-shell">
-          <div class="calc-intro" data-reveal="left">
-            <p class="eyebrow">Asisten Porsi &amp; Catering Grosir UMKM</p>
-            <h2 id="calc-heading">Hitung otomatis pizza, Mam Salad &amp; diskon grosir untuk acaramu</h2>
-            <p>
-              Cocok untuk arisan, ulang tahun, pengajian, rapat sekolah/kantor hingga <strong>60 orang</strong>. Otomatis menghitung potongan grosir <strong>5% (&ge;10 loyang)</strong> atau <strong>10% (&ge;20 loyang)</strong>!
-            </p>
-
-            <form class="calc-form" id="portion-form" aria-labelledby="calc-heading">
-              <div class="form-field">
-                <div class="range-header">
-                  <label for="guest-count">Jumlah tamu / peserta</label>
-                  <output for="guest-count" id="guest-output" class="tabular">8 orang</output>
-                </div>
-                <input type="range" id="guest-count" name="guests" min="2" max="60" step="1" value="8">
-                <div class="range-scale" aria-hidden="true">
-                  <span>2 org</span>
-                  <span>20 org</span>
-                  <span>40 org</span>
-                  <span>60 org</span>
-                </div>
-              </div>
-
-              <fieldset class="radio-fieldset">
-                <legend>Pilih karakter acara</legend>
-                <div class="radio-row">
-                  <label class="radio-chip">
-                    <input type="radio" name="occasion" value="santai" checked>
-                    <span>Keluarga &amp; Nongkrong</span>
-                  </label>
-                  <label class="radio-chip">
-                    <input type="radio" name="occasion" value="hemat">
-                    <span>Rame-Rame Hemat</span>
-                  </label>
-                  <label class="radio-chip">
-                    <input type="radio" name="occasion" value="lengkap">
-                    <span>Ultah / Arisan Lengkap</span>
-                  </label>
-                  <label class="radio-chip">
-                    <input type="radio" name="occasion" value="kantor">
-                    <span>Rapat Kantor / Catering</span>
-                  </label>
-                </div>
-              </fieldset>
-            </form>
-          </div>
-
-          <div class="calc-result" data-reveal="right" aria-live="polite">
-            <div class="calc-result-head">
-              <span class="calc-badge" id="calc-tag">Rekomendasi untuk 8 orang</span>
-              <p class="calc-per-person">Sekitar <strong id="calc-per-head" class="tabular">Rp0</strong> / orang</p>
-            </div>
-
-            <div class="calc-metrics" id="calc-metrics"></div>
-
-            <div class="wholesale-banner" id="wholesale-banner" hidden></div>
-
-            <ul class="calc-items" id="calc-items"></ul>
-
-            <div class="calc-footer">
-              <div>
-                <span class="calc-total-label">Estimasi Total Paket</span>
-                <strong class="calc-total-price tabular" id="calc-total">Rp0</strong>
-              </div>
-              <div class="calc-cta-group">
-                <button type="button" class="btn btn-primary" id="apply-calc-bundle">Masukkan ke Keranjang</button>
-                <button type="button" class="btn btn-secondary" id="wa-calc-proposal">Kirim Proposal PO via WA</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. ACTIVE VOUCHERS & LOYALTY STAMP CARD -->
+    <!-- 4. HOT DEALS, VOUCHER LANGSUNG & KARTU STEMPEL LENGKAP -->
     <section class="voucher-section" id="voucher" tabindex="-1" aria-labelledby="voucher-heading">
       <div class="container">
         <div class="section-intro" data-reveal="up">
-          <p class="eyebrow">Voucher Pesan Langsung &amp; Kartu Stempel Member</p>
-          <h2 id="voucher-heading">Makin sering pesan via PWA, makin hemat &amp; dapat bonus gratis</h2>
+          <p class="eyebrow">Hot Deals &amp; Bunds Rewards</p>
+          <h2 id="voucher-heading">Promo pesan langsung lebih hemat + bonus Kartu Stempel 5&times;</h2>
           <p class="section-desc">
-            Gunakan kode voucher pesan langsung untuk hemat tanpa komisi ojol, sekaligus kumpulkan 5 stempel untuk bonus <strong>Mam Salad Buah Cup / Sinom gratis</strong>.
+            Pesan langsung di Web PWA tanpa markup ojol, gunakan 3 kode voucher aktif, dan kumpulkan 5 stempel untuk bonus <strong>Mam Salad Buah Cup / Sinom gratis</strong>.
           </p>
         </div>
 
-        <!-- Member Loyalty Stamp Card -->
         <div class="loyalty-banner-card" data-reveal="up" aria-labelledby="loyalty-card-title">
           <div class="loyalty-banner-copy">
-            <span class="voucher-tag voucher-tag-green">Kartu Stempel Digital Member</span>
+            <span class="voucher-tag voucher-tag-light">Bunds Rewards · Kartu Stempel 5&times;</span>
             <h3 id="loyalty-card-title">Beli 5&times; Online, Gratis 1 Mam Salad Cup / Sinom Dingin!</h3>
             <p id="loyalty-status-desc">Kamu sudah mengumpulkan <strong>3 dari 5 stempel</strong>. 2 pesanan online lagi untuk membuka hadiah gratis!</p>
           </div>
           <div class="loyalty-stamps-wrap">
             <div class="stamps-row" id="main-stamps-row" aria-label="Progres kartu stempel loyalitas"></div>
-            <button type="button" class="btn btn-primary" id="claim-loyalty-reward-btn" disabled>Klaim Hadiah (Butuh 5 Stempel)</button>
+            <button type="button" class="btn btn-gold" id="claim-loyalty-reward-btn" disabled>Klaim Hadiah (Butuh 2 Stempel Lagi)</button>
           </div>
         </div>
 
@@ -789,7 +608,82 @@
       </div>
     </section>
 
-    <!-- 8. OUTLET FISIK, RADAR MOBIL OTR & PERBANDINGAN KANAL -->
+    <!-- 5. EVENT PORTION CALCULATOR + WHOLESALE B2B DISCOUNT -->
+    <section class="calculator-section" id="kalkulator" tabindex="-1" aria-labelledby="calc-heading">
+      <div class="container">
+        <div class="calc-shell">
+          <div class="calc-intro" data-reveal="left">
+            <p class="eyebrow">PO Acara &amp; Catering Grosir UMKM</p>
+            <h2 id="calc-heading">Hitung otomatis pizza, Mam Salad &amp; diskon grosir untuk acaramu</h2>
+            <p>
+              Cocok untuk arisan, ulang tahun, pengajian, rapat sekolah/kantor hingga <strong>60 orang</strong>. Otomatis menghitung potongan grosir <strong>5% (&ge;10 loyang)</strong> atau <strong>10% (&ge;20 loyang)</strong>.
+            </p>
+
+            <form class="calc-form" id="portion-form" aria-labelledby="calc-heading">
+              <div class="form-field">
+                <div class="range-header">
+                  <label for="guest-count">Jumlah tamu / peserta</label>
+                  <output for="guest-count" id="guest-output" class="tabular">8 orang</output>
+                </div>
+                <input type="range" id="guest-count" name="guests" min="2" max="60" step="1" value="8">
+                <div class="range-scale" aria-hidden="true">
+                  <span>2 org</span>
+                  <span>20 org</span>
+                  <span>40 org</span>
+                  <span>60 org</span>
+                </div>
+              </div>
+
+              <fieldset class="radio-fieldset">
+                <legend>Pilih karakter acara</legend>
+                <div class="radio-row">
+                  <label class="radio-chip">
+                    <input type="radio" name="occasion" value="santai" checked>
+                    <span>Keluarga &amp; Nongkrong</span>
+                  </label>
+                  <label class="radio-chip">
+                    <input type="radio" name="occasion" value="hemat">
+                    <span>Rame-Rame Hemat</span>
+                  </label>
+                  <label class="radio-chip">
+                    <input type="radio" name="occasion" value="lengkap">
+                    <span>Ultah / Arisan Lengkap</span>
+                  </label>
+                  <label class="radio-chip">
+                    <input type="radio" name="occasion" value="kantor">
+                    <span>Rapat Kantor / Catering</span>
+                  </label>
+                </div>
+              </fieldset>
+            </form>
+          </div>
+
+          <div class="calc-result" data-reveal="right" aria-live="polite">
+            <div class="calc-result-head">
+              <span class="calc-badge" id="calc-tag">Rekomendasi untuk 8 orang</span>
+              <p class="calc-per-person">Sekitar <strong id="calc-per-head" class="tabular">Rp0</strong> / orang</p>
+            </div>
+
+            <div class="calc-metrics" id="calc-metrics"></div>
+            <div class="wholesale-banner" id="wholesale-banner" hidden></div>
+            <ul class="calc-items" id="calc-items"></ul>
+
+            <div class="calc-footer">
+              <div>
+                <span class="calc-total-label">Estimasi Total Paket</span>
+                <strong class="calc-total-price tabular" id="calc-total">Rp0</strong>
+              </div>
+              <div class="calc-cta-group">
+                <button type="button" class="btn btn-primary" id="apply-calc-bundle">Masukkan ke Keranjang</button>
+                <button type="button" class="btn btn-secondary" id="wa-calc-proposal">Kirim Proposal PO via WA</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. OUTLET FISIK, RADAR MOBIL OTR & PERBANDINGAN KANAL -->
     <section class="location-section" id="lokasi" tabindex="-1" aria-labelledby="location-heading">
       <div class="container">
         <div class="section-intro" data-reveal="up">
@@ -813,22 +707,10 @@
             </div>
 
             <dl class="hours-list">
-              <div>
-                <dt>Jam Operasional</dt>
-                <dd>Senin – Minggu, 12.00 – 19.00 WIB</dd>
-              </div>
-              <div>
-                <dt>WhatsApp Resmi</dt>
-                <dd><a href="https://wa.me/6289516531413" target="_blank" rel="noopener noreferrer">+62 895-1653-1413</a></dd>
-              </div>
-              <div>
-                <dt>Instagram &amp; TikTok</dt>
-                <dd><a href="https://www.instagram.com/bunds_pizza/" target="_blank" rel="noopener noreferrer">@bunds_pizza</a></dd>
-              </div>
-              <div>
-                <dt>Opsi Pembayaran</dt>
-                <dd>QRIS, Transfer Bank (BCA / Mandiri), Tunai / COD</dd>
-              </div>
+              <div><dt>Jam Operasional</dt><dd>Senin – Minggu, 12.00 – 19.00 WIB</dd></div>
+              <div><dt>WhatsApp Resmi</dt><dd><a href="https://wa.me/6289516531413" target="_blank" rel="noopener noreferrer">+62 895-1653-1413</a></dd></div>
+              <div><dt>Instagram &amp; TikTok</dt><dd><a href="https://www.instagram.com/bunds_pizza/" target="_blank" rel="noopener noreferrer">@bunds_pizza</a></dd></div>
+              <div><dt>Pembayaran</dt><dd>QRIS, Transfer Bank (BCA / Mandiri), Tunai / COD</dd></div>
             </dl>
 
             <div class="location-actions">
@@ -839,14 +721,14 @@
 
           <article class="location-card location-otr" data-reveal="right">
             <div class="otr-banner">
-              <img src="assets/otr-van.svg" alt="Ilustrasi mobil keliling OTR Bunds Pizza dan Mam Salad" width="210" height="95" loading="lazy">
+              <img src="assets/otr-van.svg" alt="Ilustrasi mobil keliling OTR Bunds Pizza dan Mam Salad" width="190" height="86" loading="lazy">
               <div>
                 <div class="otr-head">
                   <h3>Radar Mobil OTR (On The Road)</h3>
                   <span class="otr-pill" id="otr-live-dough-pill">Sisa 18 Loyang</span>
                 </div>
                 <p class="otr-desc">
-                  Selain outlet Ruko A3, Bunds Pizza populer dengan mobil keliling di titik ramai Sidoarjo–Surabaya. Pilih hari di bawah atau perbarui titik hari ini lewat <strong>Role Kurir &amp; OTR</strong>.
+                  Pantau jadwal mobil keliling di titik ramai Sidoarjo–Surabaya. Tim OTR dapat memperbarui titik mangkal &amp; sisa adonan secara langsung lewat <strong>Role Kurir &amp; OTR</strong>.
                 </p>
               </div>
             </div>
@@ -882,7 +764,7 @@
               <tbody>
                 <tr class="highlight-row">
                   <td><strong>Web PWA Bunds Pizza (Disarankan)</strong></td>
-                  <td>Kunci slot jam + Tiket QR Anti-Antre + Live Countdown</td>
+                  <td>Kunci slot jam + Tiket QR Anti-Antre + Live Tracker</td>
                   <td>Harga outlet + 3 voucher + Kartu Stempel 5&times;</td>
                   <td>Ambil cepat tanpa antre, kurir lokal Krian, acara</td>
                 </tr>
@@ -905,31 +787,28 @@
       </div>
     </section>
 
-    <!-- 9. GALLERY & LIGHTBOX -->
+    <!-- 7. GALLERY, REVIEWS & FAQ -->
     <section class="gallery-section" id="galeri" tabindex="-1" aria-labelledby="gallery-heading">
       <div class="container">
         <div class="gallery-head" data-reveal="up">
           <div>
-            <p class="eyebrow">Galeri Sajian &amp; Visual @bunds_pizza</p>
+            <p class="eyebrow">Galeri Sajian @bunds_pizza</p>
             <h2 id="gallery-heading">Lihat detail tekstur adonan, lelehan keju &amp; segarnya Mam Salad</h2>
           </div>
           <a href="https://www.instagram.com/bunds_pizza/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Ikuti @bunds_pizza di IG</a>
         </div>
-
         <div class="gallery-grid" id="gallery-grid" data-reveal="up"></div>
       </div>
     </section>
 
-    <!-- 10. REVIEWS -->
     <section class="reviews-section" id="ulasan" tabindex="-1" aria-labelledby="reviews-heading">
       <div class="container">
         <div class="reviews-top" data-reveal="up">
           <div>
             <p class="eyebrow">Bukti Sosial Pelanggan</p>
             <h2 id="reviews-heading">Dipercaya ratusan pelanggan setia Krian &amp; Sidoarjo</h2>
-            <p class="section-desc">Ringkasan ulasan publik Google Maps &amp; GoFood: adonan empuk, keju mozzarella royal, salad creamy segar, serta harga bersahabat.</p>
+            <p class="section-desc">Ringkasan ulasan publik Google Maps &amp; GoFood: adonan empuk, keju mozzarella royal, Mam Salad creamy segar, serta harga bersahabat.</p>
           </div>
-
           <div class="rating-card" aria-label="Ringkasan rating 4.6 dari 5 bintang">
             <div class="rating-score-col">
               <span class="rating-big tabular">4.6</span>
@@ -958,7 +837,6 @@
       </div>
     </section>
 
-    <!-- 11. CARE GUIDE & FAQ ACCORDION -->
     <section class="faq-section" id="faq" tabindex="-1" aria-labelledby="faq-heading">
       <div class="container">
         <div class="care-grid" data-reveal="up">
@@ -966,19 +844,16 @@
             <p class="eyebrow">Panduan Menikmati Pizza</p>
             <h3>Cara menghangatkan agar keju kembali lumer</h3>
             <ol class="care-steps">
-              <li><strong>Teflon (Terbaik):</strong> Panaskan potongan pizza di teflon bertutup api sangat kecil selama 2–3 menit. Tambah 1 sendok teh air di pinggir wajan agar uap melembutkan roti &amp; melelehkan mozzarella.</li>
-              <li><strong>Air Fryer / Oven:</strong> Suhu 160&deg;C selama 3–4 menit untuk tekstur pinggiran renyah hangat.</li>
-              <li>Hindari menghangatkan terlalu lama tanpa tutup agar adonan tetap empuk.</li>
+              <li><strong>Teflon (Terbaik):</strong> Panaskan potongan pizza di teflon bertutup api sangat kecil 2–3 menit dengan 1 sdt air di pinggir wajan agar roti tetap empuk dan mozzarella lumer.</li>
+              <li><strong>Air Fryer / Oven:</strong> Suhu 160&deg;C selama 3–4 menit untuk pinggiran renyah hangat.</li>
             </ol>
           </article>
-
           <article class="care-card care-card-fresh">
             <p class="eyebrow eyebrow-green">Panduan Penyimpanan Mam Salad</p>
             <h3>Menjaga kesegaran buah &amp; saus creamy</h3>
             <ol class="care-steps">
-              <li><strong>Simpan di Chiller (2–6&deg;C):</strong> Jangan dimasukkan ke freezer agar buah tidak berair saat mencair.</li>
-              <li><strong>Habiskan dalam 24 Jam:</strong> Buah potong segar dan saus yogurt-mayo paling nikmat saat dingin maksimal.</li>
-              <li><strong>Perjalanan Jauh (&gt;30 menit):</strong> Pilih opsi <em>Dressing Dipisah</em> saat memesan agar tampilan buah &amp; keju tetap cantik saat tiba.</li>
+              <li><strong>Simpan di Chiller (2–6&deg;C):</strong> Jangan dimasukkan freezer agar buah segar tidak berair.</li>
+              <li><strong>Perjalanan Jauh (&gt;30 menit):</strong> Pilih opsi <em>Dressing Dipisah</em> saat memesan.</li>
             </ol>
           </article>
         </div>
@@ -987,36 +862,26 @@
           <div>
             <p class="eyebrow">Tanya Jawab (FAQ)</p>
             <h2 id="faq-heading">Jawaban cepat sebelum kamu memesan</h2>
-            <p class="section-desc">
-              Pertanyaan seputar Web PWA, sistem antrean online, perbedaan menu, hingga Pre-Order acara besar sudah kami rangkum di sini.
-            </p>
+            <p class="section-desc">Informasi seputar sistem antrean online, aplikasi PWA, perbedaan Pizza Reguler &amp; Premium, hingga Pre-Order acara.</p>
             <a href="https://wa.me/6289516531413?text=Halo%20Bunds%20Pizza%20%26%20Mam%20Salad%2C%20saya%20ingin%20bertanya%20tentang%20pesanan." target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Tanya Langsung Admin WA</a>
           </div>
 
           <div class="faq-list">
             <details open>
-              <summary>Bagaimana cara kerja fitur Pemesanan Online Anti-Antre &amp; Estimasi Jadi?</summary>
-              <div class="faq-answer">
-                <p>Pilih menu dan jam ambil/kirim di seksi <strong>Pesan Online Anti-Antre</strong>. Sistem menghitung estimasi matang berdasarkan jumlah loyang yang sedang antre di oven ditambah pesananmu. Setelah klik <em>Kunci Antrean</em>, kamu langsung mendapat <strong>Tiket Antrean Digital (#BP) + QR Pickup</strong> sehingga saat tiba di Ruko Mandiri A3 tinggal tunjukkan QR tanpa antre panjang.</p>
-              </div>
+              <summary>Bagaimana cara kerja Pesan Online Anti-Antre &amp; Tiket QR?</summary>
+              <div class="faq-answer"><p>Pilih menu dan jam ambil/kirim di halaman ini. Sistem menghitung estimasi matang otomatis dari jumlah loyang di oven ditambah keranjangmu. Setelah klik <em>Kunci Antrean &amp; Dapat QR</em>, kamu langsung mendapat Tiket <code>#BP</code> beserta hitungan mundur live dan QR Pickup tanpa perlu daftar akun.</p></div>
             </details>
             <details>
-              <summary>Bisakah aplikasi ini dipasang di HP seperti aplikasi Play Store?</summary>
-              <div class="faq-answer">
-                <p>Ya! Website ini dibangun sebagai <strong>Web PWA</strong>. Tekan tombol <strong>&darr; App</strong> di bagian atas layar (atau menu <em>Bagikan &rarr; Tambah ke Layar Utama</em> di Safari iPhone) agar bisa dibuka langsung dari layar utama HP dan melihat katalog maupun Tiket QR saat offline.</p>
-              </div>
+              <summary>Bisakah website ini dipasang di HP seperti aplikasi?</summary>
+              <div class="faq-answer"><p>Ya! Website ini adalah <strong>Web PWA</strong>. Klik tombol <strong>&darr; App</strong> di header (atau menu <em>Bagikan &rarr; Tambah ke Layar Utama</em> di iPhone Safari) untuk memasangnya langsung di layar utama HP.</p></div>
             </details>
             <details>
               <summary>Apa beda Pizza Reguler dan Pizza Premium 24 cm?</summary>
-              <div class="faq-answer">
-                <p>Keduanya memakai loyang 24 cm (8 potong / opsi 12 potong) dengan adonan homemade empuk. <strong>Pizza Reguler</strong> (Rp30.600–Rp41.400) menggunakan saus oles khas dan mayonnaise tanpa keju cheddar/mozzarella. <strong>Pizza Premium</strong> (Rp55.900–Rp59.850) sudah termasuk keju mozzarella lumer serta topping daging/seafood lebih melimpah.</p>
-              </div>
+              <div class="faq-answer"><p>Keduanya memakai loyang 24 cm homemade yang empuk. <strong>Pizza Reguler</strong> (Rp30.600–Rp41.400) tanpa keju mozzarella, sedangkan <strong>Pizza Premium</strong> (Rp55.900–Rp59.850) sudah termasuk lelehan mozzarella royal dan topping daging/seafood melimpah.</p></div>
             </details>
             <details>
-              <summary>Apakah tersedia diskon khusus untuk pesanan catering, arisan, atau rapat?</summary>
-              <div class="faq-answer">
-                <p>Ya! Di <strong>Kalkulator Porsi Acara</strong>, pesanan &ge;10 loyang otomatis mendapat estimasi diskon grosir <strong>5%</strong>, dan &ge;20 loyang mendapat diskon <strong>10%</strong>. Disarankan Pre-Order minimal H-1 untuk penjadwalan oven.</p>
-              </div>
+              <summary>Apakah tersedia diskon khusus untuk acara kantor, arisan, atau ulang tahun?</summary>
+              <div class="faq-answer"><p>Ya! Pesanan &ge;10 loyang di <strong>Kalkulator Acara</strong> otomatis mendapat estimasi diskon grosir <strong>5%</strong>, dan &ge;20 loyang mendapat diskon <strong>10%</strong>. Disarankan Pre-Order minimal H-1.</p></div>
             </details>
           </div>
         </div>
@@ -1041,7 +906,7 @@
     </div>
   </footer>
 
-  <!-- Mobile PWA Bottom Navigation Bar (Active highlight synchronized with ScrollSpy!) -->
+  <!-- Mobile 5-Tab PWA Bottom Navigation Bar (Mockup 3 Left!) -->
   <nav class="pwa-bottom-nav" id="pwa-bottom-nav" aria-label="Navigasi aplikasi seluler">
     <a href="#beranda" class="pwa-tab is-active" data-pwa-target="beranda"><span>🏠</span><small>Beranda</small></a>
     <a href="#pesan-online" class="pwa-tab" data-pwa-target="pesan-online"><span>⏱</span><small>Antre</small></a>
@@ -1050,14 +915,14 @@
     <button type="button" class="pwa-tab" id="pwa-tab-role"><span>👤</span><small>Role</small></button>
   </nav>
 
-  <!-- Sticky Floating Cart Bar -->
+  <!-- Mobile Sticky Floating Cart Bar (Visible on mobile/tablet when sticky right column collapses) -->
   <div class="floating-cart" id="floating-cart" hidden>
     <div class="floating-cart-inner">
       <div class="floating-cart-info">
         <span class="floating-cart-qty" id="floating-cart-qty">0 item · ±25 mnt</span>
         <strong class="floating-cart-total tabular" id="floating-cart-total">Rp0</strong>
       </div>
-      <button type="button" class="btn btn-primary" id="open-cart-bar">Kunci Antrean &amp; Pesan</button>
+      <button type="button" class="btn btn-primary btn-sm" id="open-cart-bar">Kunci Antrean &rarr;</button>
     </div>
   </div>
 
@@ -1069,15 +934,80 @@
     </div>
   </div>
 
-  <!-- Printable Thermal Receipt Container (Only visible during window.print()) -->
+  <!-- Printable Thermal 80mm Receipt Container -->
   <div class="print-receipt-area" id="print-receipt-area" aria-hidden="true"></div>
 
-  <!-- MODAL A: Multi-Role Login + Mode Demo Auto-Fill (1 Klik) -->
+  <!-- MODAL 3D: Optional On-Demand Interactive 360° 3D Pizza Preview -->
+  <dialog id="pizza3d-dialog" class="modal-dialog modal-3d" closedby="any" aria-labelledby="p3d-modal-title">
+    <div class="dialog-header ws-header">
+      <div>
+        <p class="dialog-eyebrow">Interactive 3D Preview · 360°</p>
+        <h1 id="p3d-modal-title"><span id="p3d-active-label">Pizza Meat Lover · Extra Bite Keju Lumer</span></h1>
+      </div>
+      <div class="ws-header-right">
+        <button type="button" class="p3d-icon-btn" id="p3d-toggle-spin" aria-label="Jeda putaran 3D">Jeda</button>
+        <button type="button" class="p3d-icon-btn" id="p3d-reset-view" aria-label="Reset sudut 3D">Reset</button>
+        <button type="button" class="btn-icon-close" id="close-pizza3d" aria-label="Tutup pratinjau 3D">&times;</button>
+      </div>
+    </div>
+    <div class="dialog-body p3d-dialog-body">
+      <div class="pizza3d-stage" id="pizza3d-stage" tabindex="0" role="application" aria-label="Model 3D Pizza interaktif: seret dengan mouse atau jari untuk memutar 360 derajat">
+        <svg class="oven-steam-svg" viewBox="0 0 180 90" fill="none" aria-hidden="true">
+          <path class="steam-wisp w1" d="M46 84 C32 62, 60 40, 44 10" stroke="#FFF2DB" stroke-width="3.5" stroke-linecap="round"/>
+          <path class="steam-wisp w2" d="M90 86 C74 58, 108 36, 88 6" stroke="#FFD685" stroke-width="4" stroke-linecap="round"/>
+          <path class="steam-wisp w3" d="M134 84 C120 62, 146 40, 130 12" stroke="#FFF2DB" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="pizza3d-shadow" id="pizza3d-shadow" aria-hidden="true"></div>
+        <div class="pizza3d-rig" id="pizza3d-rig">
+          <div class="p3d-layer p3d-peel-back" aria-hidden="true"></div>
+          <div class="p3d-layer p3d-peel-mid" aria-hidden="true"></div>
+          <div class="p3d-layer p3d-peel-top" aria-hidden="true"></div>
+          <div class="p3d-layer p3d-dough d1" aria-hidden="true"></div>
+          <div class="p3d-layer p3d-dough d2" aria-hidden="true"></div>
+          <div class="p3d-layer p3d-dough d3" aria-hidden="true"></div>
+          <div class="p3d-layer p3d-dough d4" aria-hidden="true"></div>
+          <div class="p3d-layer p3d-top-face" id="p3d-top-face">
+            <img src="assets/pizza-meat-lover.jpg" alt="Tampilan 3D Pizza Bunds Pizza" id="p3d-texture-img" draggable="false">
+            <div class="p3d-specular" id="p3d-specular" aria-hidden="true"></div>
+          </div>
+          <div class="p3d-layer p3d-crust-ring is-keju" id="p3d-crust-ring" aria-hidden="true"></div>
+          <div class="p3d-float-tag p3d-tag-left" aria-hidden="true">🧀 Tarik &amp; Putar 360°</div>
+          <div class="p3d-float-tag p3d-tag-right" id="p3d-price-float">Rp77.150</div>
+        </div>
+        <span class="p3d-drag-hint" aria-hidden="true">↔ Seret untuk memutar &amp; memiringkan 3D Pizza</span>
+      </div>
+
+      <div class="pizza3d-controls">
+        <div class="p3d-row">
+          <span class="p3d-row-label">Rasa 3D:</span>
+          <div class="p3d-pills" id="p3d-flavor-pills" role="group" aria-label="Ganti rasa pizza 3D">
+            <button type="button" class="p3d-pill is-active" data-p3d-flavor="meat-lover" aria-pressed="true">Meat Lover</button>
+            <button type="button" class="p3d-pill" data-p3d-flavor="cheesy-lover" aria-pressed="false">Double Mozza</button>
+            <button type="button" class="p3d-pill" data-p3d-flavor="reg-smokedbeef" aria-pressed="false">Smokedbeef</button>
+            <button type="button" class="p3d-pill" data-p3d-flavor="reg-ayam-lada" aria-pressed="false">Ayam Lada</button>
+            <button type="button" class="p3d-pill" data-p3d-flavor="reg-sosis-jumbo" aria-pressed="false">Sosis Jumbo</button>
+          </div>
+        </div>
+        <div class="p3d-row">
+          <span class="p3d-row-label">Pinggiran:</span>
+          <div class="p3d-pills" id="p3d-crust-pills" role="group" aria-label="Ganti pinggiran pizza 3D">
+            <button type="button" class="p3d-pill" data-p3d-crust="none" aria-pressed="false">Original</button>
+            <button type="button" class="p3d-pill is-active" data-p3d-crust="bite-keju" aria-pressed="true">Keju Lumer</button>
+            <button type="button" class="p3d-pill" data-p3d-crust="bite-sosis" aria-pressed="false">Sosis</button>
+            <button type="button" class="p3d-pill" data-p3d-crust="bite-nugget" aria-pressed="false">Nugget</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" id="p3d-order-current">Pesan Pizza 3D Ini &rarr;</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL A: Multi-Role Login + Mode Demo Auto-Fill (Mockup 3 Right!) -->
   <dialog id="login-dialog" class="modal-dialog modal-login" closedby="any" aria-labelledby="login-title">
     <div class="dialog-header">
       <div>
         <p class="dialog-eyebrow">Akses Multi-Role Web PWA</p>
-        <h1 id="login-title">Masuk ke Bunds Pizza App</h1>
+        <h1 id="login-title">Mode Demo Role (1-Klik Auto-Fill)</h1>
       </div>
       <button type="button" class="btn-icon-close" id="close-login" aria-label="Tutup jendela login">&times;</button>
     </div>
@@ -1085,12 +1015,12 @@
     <form id="login-form" class="dialog-body" novalidate>
       <div class="demo-role-box">
         <div class="demo-role-head">
-          <strong>⚡ Mode Demo (1-Klik Isi Email &amp; Password Otomatis)</strong>
+          <strong>⚡ Pilih Role untuk Isi Email &amp; Password Otomatis</strong>
           <span>5 Role Bisnis</span>
         </div>
         <div class="demo-role-grid" id="demo-role-grid">
           <button type="button" class="demo-role-card" data-demo-role="pelanggan">
-            <strong>👤 Pelanggan (Member)</strong>
+            <strong>👤 Member</strong>
             <span>Kartu stempel 5&times; &amp; Tiket QR</span>
           </button>
           <button type="button" class="demo-role-card" data-demo-role="kasir">
@@ -1098,16 +1028,16 @@
             <span>Verifikasi QR, POS, stok &amp; struk</span>
           </button>
           <button type="button" class="demo-role-card is-selected" data-demo-role="dapur">
-            <strong>🔥 Dapur (KDS)</strong>
+            <strong>🔥 Dapur KDS</strong>
             <span>Antrean oven &amp; tahap panggang</span>
           </button>
           <button type="button" class="demo-role-card" data-demo-role="kurir">
-            <strong>🚐 Kurir &amp; Tim OTR</strong>
+            <strong>🚐 Kurir OTR</strong>
             <span>Antar lokal &amp; lokasi Mobil OTR</span>
           </button>
           <button type="button" class="demo-role-card demo-role-full" data-demo-role="owner">
             <strong>📊 Owner / Pemilik UMKM</strong>
-            <span>Analitik omzet, rasio Mam Salad, kontrol tutup darurat, HPP &amp; ekspor CSV</span>
+            <span>Omzet hari ini, rasio cross-sell Mam Salad, tutup darurat, HPP &amp; CSV</span>
           </button>
         </div>
       </div>
@@ -1133,12 +1063,12 @@
 
       <div class="inline-feedback" id="login-error-msg" role="status" aria-live="polite"></div>
 
-      <button type="submit" class="btn btn-primary btn-full" id="login-submit-btn">Masuk sebagai Dapur (KDS) &rarr;</button>
-      <p class="checkout-hint">Mode Demo menggunakan akun simulasi lokal untuk pengujian alur kerja bisnis UMKM (bukan kredensial produksi).</p>
+      <button type="submit" class="btn btn-primary btn-full" id="login-submit-btn">Masuk sebagai Dapur KDS &rarr;</button>
+      <p class="checkout-hint">Mode Demo memakai akun simulasi lokal untuk pengujian alur kerja bisnis UMKM (bukan kredensial produksi).</p>
     </form>
   </dialog>
 
-  <!-- MODAL B: Role Operational Workspace Dashboard (Kasir / Dapur KDS / Kurir OTR / Owner / Member) -->
+  <!-- MODAL B: Role Operational Workspace Dashboard (Mockup 3 Right!) -->
   <dialog id="workspace-dialog" class="modal-dialog modal-wide" closedby="any" aria-labelledby="workspace-title">
     <div class="dialog-header ws-header">
       <div>
@@ -1150,11 +1080,10 @@
         <button type="button" class="btn-icon-close" id="close-workspace" aria-label="Tutup dashboard">&times;</button>
       </div>
     </div>
-
     <div class="dialog-body ws-body" id="workspace-body"></div>
   </dialog>
 
-  <!-- MODAL C: PWA Install Instructions (for iOS / browsers without prompt) -->
+  <!-- MODAL C: PWA Install Instructions -->
   <dialog id="pwa-install-dialog" class="modal-dialog" closedby="any" aria-labelledby="pwa-modal-title">
     <div class="dialog-header">
       <div>
@@ -1164,22 +1093,22 @@
       <button type="button" class="btn-icon-close" id="close-pwa-dialog" aria-label="Tutup panduan install">&times;</button>
     </div>
     <div class="dialog-body">
-      <p class="dialog-desc">Nikmati akses lebih cepat dari layar utama, notifikasi status antrean, dan katalog menu yang tetap dapat dibuka meski sinyal sedang lemah.</p>
+      <p class="dialog-desc">Nikmati akses 1-ketuk dari layar utama HP, pantau antrean oven live, dan buka katalog serta Tiket QR meski sinyal lemah.</p>
       <ol class="care-steps">
-        <li><strong>Android (Chrome / Edge):</strong> Tekan ikon menu <strong>&vellip;</strong> di pojok kanan atas browser &rarr; pilih <strong>Tambahkan ke layar utama / Install app</strong>.</li>
-        <li><strong>iPhone / iPad (Safari):</strong> Tekan tombol <strong>Bagikan (Share)</strong> di bawah layar &rarr; pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</li>
-        <li><strong>Desktop (Chrome / Edge):</strong> Klik ikon monitor berpanah di ujung kanan bilah alamat browser lalu klik <strong>Install</strong>.</li>
+        <li><strong>Android (Chrome / Edge):</strong> Tekan ikon menu <strong>&vellip;</strong> di pojok kanan atas &rarr; pilih <strong>Tambahkan ke layar utama / Install app</strong>.</li>
+        <li><strong>iPhone / iPad (Safari):</strong> Tekan tombol <strong>Bagikan (Share)</strong> &rarr; pilih <strong>Tambah ke Layar Utama</strong>.</li>
+        <li><strong>Desktop (Chrome / Edge):</strong> Klik ikon install di bilah alamat browser.</li>
       </ol>
       <button type="button" class="btn btn-primary" id="pwa-dialog-ok">Mengerti</button>
     </div>
   </dialog>
 
-  <!-- MODAL 0: Digital Queue Ticket & Live Countdown -->
+  <!-- MODAL 0: Digital Queue Ticket & Live 4-Step Tracker (Mockup 3 Center!) -->
   <dialog id="ticket-dialog" class="modal-dialog modal-ticket" closedby="any" aria-labelledby="ticket-title">
     <div class="dialog-header ticket-header">
       <div>
-        <span class="ticket-badge-pill">Tiket Antrean Digital</span>
-        <h1 id="ticket-title">#BP-048 · Perkiraan Siap 15:10 WIB</h1>
+        <span class="ticket-badge-pill">Tiket Antrean Digital · Live Tracker</span>
+        <h1 id="ticket-title">#BP-048 · Siap ~16:05 WIB</h1>
         <p class="ticket-subline" id="ticket-subline">Ambil di Outlet Ruko Mandiri A3 · Bayar via QRIS</p>
       </div>
       <button type="button" class="btn-icon-close" id="close-ticket" aria-label="Tutup tiket antrean">&times;</button>
@@ -1190,43 +1119,31 @@
         <div class="countdown-time tabular" id="ticket-countdown">25:00</div>
         <span class="countdown-caption" id="ticket-countdown-caption">perkiraan waktu tersisa hingga matang</span>
         <label for="ticket-progress" class="visually-hidden">Progres pengerjaan pesanan di dapur</label>
-        <progress id="ticket-progress" class="oven-progress ticket-progress" max="100" value="25"></progress>
+        <progress id="ticket-progress" class="oven-progress ticket-progress" max="100" value="48"></progress>
       </div>
 
       <ol class="ticket-tracker" id="ticket-tracker" aria-label="Tahapan pemrosesan pesanan dapur">
         <li data-step="0">
           <span class="step-num" aria-hidden="true">1</span>
-          <div>
-            <strong>1. Diterima</strong>
-            <span>Pesanan masuk &amp; slot oven terkunci</span>
-          </div>
+          <div><strong>1. Diterima</strong><span>Pesanan masuk &amp; slot oven terkunci</span></div>
         </li>
         <li data-step="1">
           <span class="step-num" aria-hidden="true">2</span>
-          <div>
-            <strong>2. Antre Oven</strong>
-            <span>Menunggu giliran batch pemanggangan</span>
-          </div>
+          <div><strong>2. Antre Oven</strong><span>Menunggu giliran batch pemanggangan</span></div>
         </li>
         <li data-step="2">
           <span class="step-num" aria-hidden="true">3</span>
-          <div>
-            <strong>3. Dipanggang</strong>
-            <span>Adonan 24 cm dipanggang · Mam Salad dari chiller</span>
-          </div>
+          <div><strong>3. Sedang Dipanggang 🔥</strong><span>Adonan 24 cm dipanggang · Mam Salad dari chiller</span></div>
         </li>
         <li data-step="3">
           <span class="step-num" aria-hidden="true">4</span>
-          <div>
-            <strong>4. Siap Diambil</strong>
-            <span>Hangat &amp; siap di kasir tanpa antre!</span>
-          </div>
+          <div><strong>4. Siap Diambil</strong><span>Hangat &amp; siap di kasir Ruko A3 tanpa antre!</span></div>
         </li>
       </ol>
 
       <div class="qr-pickup-card">
         <div class="qr-svg-wrap" id="ticket-qr-wrap" aria-label="Kode QR Pengambilan Pesanan"></div>
-        <p class="qr-caption"><strong>Tunjukkan QR di Kasir Ruko (Tanpa Antre)</strong></p>
+        <p class="qr-caption"><strong>Tunjukkan di Kasir Ruko A3 (Tanpa Antre)</strong></p>
         <p class="qr-meta" id="ticket-items-brief"></p>
       </div>
 
@@ -1241,7 +1158,7 @@
       <details class="ticket-sim-box">
         <summary>Simulasi Progres Dapur (Mode Demo)</summary>
         <div class="ticket-sim-controls">
-          <p>Uji perubahan tahapan pesanan langsung atau buka <strong>Dashboard Dapur (KDS)</strong>:</p>
+          <p>Uji perubahan tahapan pesanan langsung atau buka <strong>Dashboard Dapur KDS</strong>:</p>
           <div class="ticket-sim-btns">
             <button type="button" class="btn-chip-sm" id="sim-advance-step">Majukan Tahap Dapur &rarr;</button>
             <button type="button" class="btn-chip-ghost" id="sim-reset-step">Ulang ke Tahap 1</button>
@@ -1271,47 +1188,21 @@
       </div>
 
       <div id="customizer-pizza-options" hidden>
-        <fieldset class="option-group">
-          <legend>1. Gaya Potongan Loyang 24 cm</legend>
-          <div class="option-grid-2" id="cut-options"></div>
-        </fieldset>
-
-        <fieldset class="option-group">
-          <legend>2. Pilih Pinggiran (Extra Bite)</legend>
-          <div class="option-list" id="crust-options"></div>
-        </fieldset>
-
-        <fieldset class="option-group">
-          <legend>3. Preferensi Saus &amp; Pedas</legend>
-          <div class="option-grid-2" id="sauce-options"></div>
-        </fieldset>
-
-        <fieldset class="option-group">
-          <legend>4. Extra Topping Asli Bunds Pizza (Opsional)</legend>
-          <div class="option-list option-list-scroll" id="topping-options"></div>
-        </fieldset>
+        <fieldset class="option-group"><legend>1. Gaya Potongan Loyang 24 cm</legend><div class="option-grid-2" id="cut-options"></div></fieldset>
+        <fieldset class="option-group"><legend>2. Pilih Pinggiran (Extra Bite)</legend><div class="option-list" id="crust-options"></div></fieldset>
+        <fieldset class="option-group"><legend>3. Preferensi Saus &amp; Pedas</legend><div class="option-grid-2" id="sauce-options"></div></fieldset>
+        <fieldset class="option-group"><legend>4. Extra Topping Asli Bunds Pizza (Opsional)</legend><div class="option-list option-list-scroll" id="topping-options"></div></fieldset>
       </div>
 
       <div id="customizer-salad-options" hidden>
-        <fieldset class="option-group">
-          <legend>1. Pilih Ukuran Kemasan</legend>
-          <div class="option-list" id="salad-size-options"></div>
-        </fieldset>
-
-        <fieldset class="option-group">
-          <legend>2. Pilihan Dressing</legend>
-          <div class="option-list" id="salad-dressing-options"></div>
-        </fieldset>
-
-        <fieldset class="option-group">
-          <legend>3. Tambahan &amp; Preferensi Buah (Opsional)</legend>
-          <div class="option-list" id="salad-addon-options"></div>
-        </fieldset>
+        <fieldset class="option-group"><legend>1. Pilih Ukuran Kemasan</legend><div class="option-list" id="salad-size-options"></div></fieldset>
+        <fieldset class="option-group"><legend>2. Pilihan Dressing</legend><div class="option-list" id="salad-dressing-options"></div></fieldset>
+        <fieldset class="option-group"><legend>3. Tambahan &amp; Preferensi Buah (Opsional)</legend><div class="option-list" id="salad-addon-options"></div></fieldset>
       </div>
 
       <div class="form-field">
         <label for="item-note">Catatan khusus dapur (opsional)</label>
-        <input type="text" id="item-note" name="note" maxlength="120" placeholder="Mis. tanpa bawang bombay, panggang agak garing, tulisan ultah di box">
+        <input type="text" id="item-note" name="note" maxlength="120" placeholder="Mis. tanpa bawang bombay, panggang agak garing">
       </div>
 
       <div class="dialog-footer">
@@ -1325,7 +1216,7 @@
     </form>
   </dialog>
 
-  <!-- MODAL 2: Smart Cart, Voucher, Local Delivery Estimator & Online Lock -->
+  <!-- MODAL 2: Full Cart, Voucher & Checkout Drawer/Dialog -->
   <dialog id="cart-dialog" class="modal-dialog modal-cart" closedby="any" aria-labelledby="cart-title">
     <div class="dialog-header">
       <div>
@@ -1376,22 +1267,10 @@
         </div>
 
         <dl class="price-breakdown">
-          <div>
-            <dt>Subtotal Menu</dt>
-            <dd id="cart-subtotal" class="tabular">Rp0</dd>
-          </div>
-          <div id="cart-discount-row" hidden>
-            <dt>Diskon Voucher (<span id="applied-voucher-label"></span>)</dt>
-            <dd id="cart-discount" class="tabular text-fresh">-Rp0</dd>
-          </div>
-          <div id="cart-shipping-row" hidden>
-            <dt>Estimasi Ongkir Lokal</dt>
-            <dd id="cart-shipping" class="tabular">Rp0</dd>
-          </div>
-          <div class="price-total-row">
-            <dt>Total Estimasi</dt>
-            <dd id="cart-grand-total" class="tabular">Rp0</dd>
-          </div>
+          <div><dt>Subtotal Menu</dt><dd id="cart-subtotal" class="tabular">Rp0</dd></div>
+          <div id="cart-discount-row" hidden><dt>Diskon Voucher (<span id="applied-voucher-label"></span>)</dt><dd id="cart-discount" class="tabular text-fresh">-Rp0</dd></div>
+          <div id="cart-shipping-row" hidden><dt>Estimasi Ongkir Lokal</dt><dd id="cart-shipping" class="tabular">Rp0</dd></div>
+          <div class="price-total-row"><dt>Total Estimasi</dt><dd id="cart-grand-total" class="tabular">Rp0</dd></div>
         </dl>
 
         <form id="checkout-form" class="checkout-form" novalidate aria-labelledby="checkout-heading">
@@ -1400,18 +1279,9 @@
           <fieldset class="radio-fieldset">
             <legend>Metode Pesanan</legend>
             <div class="radio-row">
-              <label class="radio-chip">
-                <input type="radio" name="fulfillment" value="Ambil di Outlet (Ruko Mandiri A3)" checked>
-                <span>Ambil di Outlet</span>
-              </label>
-              <label class="radio-chip">
-                <input type="radio" name="fulfillment" value="Kirim Kurir Lokal">
-                <span>Kurir Lokal</span>
-              </label>
-              <label class="radio-chip">
-                <input type="radio" name="fulfillment" value="Pre-Order Acara">
-                <span>Pre-Order Acara</span>
-              </label>
+              <label class="radio-chip"><input type="radio" name="fulfillment" value="Ambil di Outlet (Ruko Mandiri A3)" checked><span>Ambil di Outlet</span></label>
+              <label class="radio-chip"><input type="radio" name="fulfillment" value="Kirim Kurir Lokal"><span>Kurir Lokal</span></label>
+              <label class="radio-chip"><input type="radio" name="fulfillment" value="Pre-Order Acara"><span>Pre-Order Acara</span></label>
             </div>
           </fieldset>
 
@@ -1443,7 +1313,6 @@
               <label for="order-time">Catatan waktu / slot</label>
               <input type="text" id="order-time" name="orderTime" maxlength="60" placeholder="Otomatis ikut slot atau isi khusus" enterkeyhint="next">
             </div>
-
             <div class="form-field">
               <label for="payment-method">Metode bayar</label>
               <select id="payment-method" name="paymentMethod">
@@ -1492,7 +1361,7 @@
       <button type="button" class="btn-icon-close" id="close-lightbox" aria-label="Tutup pratinjau foto">&times;</button>
     </div>
     <div class="dialog-body">
-      <img id="lightbox-img" src="assets/hero-spread.jpg" alt="" class="lightbox-photo">
+      <img id="lightbox-img" src="assets/hero-v5-trio.jpg" alt="" class="lightbox-photo">
       <p class="dialog-desc" id="lightbox-desc"></p>
       <div class="lightbox-actions">
         <button type="button" class="btn btn-primary" id="lightbox-order-btn">Pesan Menu Ini</button>
@@ -1516,7 +1385,6 @@
         <input type="text" id="rev-name" required minlength="2" maxlength="40" placeholder="Mis. Rina · Krian" aria-describedby="rev-name-error">
         <span class="field-error" id="rev-name-error" aria-live="polite"></span>
       </div>
-
       <div class="checkout-2col">
         <div class="form-field">
           <label for="rev-category">Menu yang dicoba</label>
@@ -1535,18 +1403,15 @@
           </select>
         </div>
       </div>
-
       <div class="form-field">
         <label for="rev-favorite">Menu favorit</label>
         <input type="text" id="rev-favorite" maxlength="60" placeholder="Mis. Meat Lover + Extra Bite Keju">
       </div>
-
       <div class="form-field">
         <label for="rev-text">Ceritakan rasa &amp; pelayanan <span aria-hidden="true">*</span></label>
         <textarea id="rev-text" rows="3" required minlength="10" maxlength="240" placeholder="Bagaimana tekstur roti, topping, atau kecepatan ambil pesanan online-nya?" aria-describedby="rev-text-error"></textarea>
         <span class="field-error" id="rev-text-error" aria-live="polite"></span>
       </div>
-
       <button type="submit" class="btn btn-primary">Kirim Ulasan</button>
     </form>
   </dialog>

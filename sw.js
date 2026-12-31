@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bunds-pizza-pwa-v4';
+const CACHE_NAME = 'bunds-pizza-pwa-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const CORE_ASSETS = [
   './assets/logo-bunds.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
-  './assets/otr-van.svg',
+  './assets/hero-v5-trio.jpg',
   './assets/hero-spread.jpg',
   './assets/pizza-meat-lover.jpg',
   './assets/pizza-cheese-pull.jpg',
@@ -24,7 +24,8 @@ const CORE_ASSETS = [
   './assets/crust-original.jpg',
   './assets/crust-sosis.jpg',
   './assets/crust-nugget.jpg',
-  './assets/crust-keju.jpg'
+  './assets/crust-keju.jpg',
+  './assets/otr-van.svg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -42,34 +43,34 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  if (request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
 
-  const url = new URL(request.url);
+  const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML/JS/CSS so updates arrive fresh, falling back to cache offline
-  if (request.destination === 'document' || request.destination === 'script' || request.destination === 'style') {
+  const isDocOrCode = req.mode === 'navigate' || /\.(html|css|js|webmanifest)$/i.test(url.pathname);
+  if (isDocOrCode) {
     event.respondWith(
-      fetch(request)
+      fetch(req)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           return res;
         })
-        .catch(() => caches.match(request).then((hit) => hit || caches.match('./index.html')))
+        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
     );
     return;
   }
 
-  // Cache-first for food photos & static icons
   event.respondWith(
-    caches.match(request).then((hit) =>
-      hit || fetch(request).then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         return res;
-      })
-    )
+      });
+    })
   );
 });
