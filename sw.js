@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bunds-pizza-pwa-v6';
+const CACHE_NAME = 'bunds-pizza-pwa-v7';
 const CORE_ASSETS = [
   './',
   './index.html',

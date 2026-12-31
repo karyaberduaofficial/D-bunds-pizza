@@ -344,135 +344,141 @@
           </section>
         </div>
 
-        <!-- RIGHT STICKY COLUMN: KERANJANG & ESTIMASI OVEN + KARTU STEMPEL (Mockup 2!) -->
+        <!-- RIGHT STICKY COLUMN: KERANJANG & ESTIMASI OVEN (INDEPENDENT SCROLL + PINNED HEADER/CHECKOUT) -->
         <aside class="sticky-cart-sidebar" id="sticky-cart-panel" aria-labelledby="online-summary-title">
           <div class="sc-card">
-            <div class="sc-head">
-              <h2 id="online-summary-title">🛒 Keranjang &amp; Estimasi Oven</h2>
-              <button type="button" class="btn-link-sm" id="edit-cart-from-online">Detail</button>
+            <div class="sc-header-pinned">
+              <div class="sc-head">
+                <h2 id="online-summary-title">🛒 Keranjang &amp; Estimasi Oven</h2>
+                <button type="button" class="btn-link-sm" id="edit-cart-from-online">Detail</button>
+              </div>
+
+              <div class="sc-slot-pill" id="sc-slot-pill">
+                <span aria-hidden="true">📍</span>
+                <span id="online-slot-readout">Ambil Ruko A3 · Secepatnya</span>
+              </div>
             </div>
 
-            <div class="sc-slot-pill" id="sc-slot-pill">
-              <span aria-hidden="true">📍</span>
-              <span id="online-slot-readout">Ambil Ruko A3 · Secepatnya</span>
-            </div>
+            <div class="sc-scroll-body" tabindex="0" aria-label="Area gulir isi keranjang dan formulir pemesanan">
+              <div class="sc-oven-box" aria-live="polite">
+                <div class="sc-oven-top">
+                  <span class="sc-oven-icon" aria-hidden="true">🔥</span>
+                  <div>
+                    <strong id="online-eta-readout" class="tabular">Estimasi Siap ±25 Menit</strong>
+                    <small id="sc-eta-sub">Sinkron dengan antrean oven Ruko A3</small>
+                  </div>
+                </div>
+                <progress id="sc-oven-progress" class="oven-progress is-sepi" max="12" value="5"></progress>
+              </div>
 
-            <div class="sc-oven-box" aria-live="polite">
-              <div class="sc-oven-top">
-                <span class="sc-oven-icon" aria-hidden="true">🔥</span>
-                <div>
-                  <strong id="online-eta-readout" class="tabular">Estimasi Siap ±25 Menit</strong>
-                  <small id="sc-eta-sub">Sinkron dengan antrean oven Ruko A3</small>
+              <div class="emergency-closed-banner" id="emergency-closed-banner" hidden>
+                <strong>Outlet Mode Istirahat (Diatur Owner)</strong>
+                <p>Pesanan hari ini dijeda — pilih <strong>Besok (PO)</strong> atau buka dari Dashboard Owner.</p>
+              </div>
+
+              <!-- Empty Cart Callout -->
+              <div id="online-empty-box" class="online-empty">
+                <p>Keranjang masih kosong. Coba duet terlaris pelanggan (otomatis dapat diskon Rp8.000):</p>
+                <button type="button" class="btn btn-secondary btn-full btn-sm" id="quick-fill-sample-order">
+                  + Isi Duet Populer (Pizza + Salad + Sinom)
+                </button>
+              </div>
+
+              <!-- Live Itemized Cart inside Sticky Sidebar -->
+              <div id="online-thumbs-wrap" hidden>
+                <ul class="sc-items-list" id="sc-items-list"></ul>
+
+                <div class="sc-upsell" id="sc-upsell-box" hidden>
+                  <span id="sc-upsell-text">Tambah Mam Salad Cup (+0 mnt) &amp; hemat Rp8.000!</span>
+                  <button type="button" class="btn-chip-sm" id="sc-upsell-btn">+ Tambah</button>
+                </div>
+
+                <div class="sc-voucher-chip" id="online-voucher-row" hidden>
+                  <span aria-hidden="true">✓</span>
+                  <strong id="online-voucher-val">DUETSEGAR -Rp8.000</strong>
                 </div>
               </div>
-              <progress id="sc-oven-progress" class="oven-progress is-sepi" max="12" value="5"></progress>
-            </div>
 
-            <div class="emergency-closed-banner" id="emergency-closed-banner" hidden>
-              <strong>Outlet Mode Istirahat (Diatur Owner)</strong>
-              <p>Pesanan hari ini dijeda — pilih <strong>Besok (PO)</strong> atau buka dari Dashboard Owner.</p>
-            </div>
-
-            <!-- Empty Cart Callout -->
-            <div id="online-empty-box" class="online-empty">
-              <p>Keranjang masih kosong. Coba duet terlaris pelanggan (otomatis dapat diskon Rp8.000):</p>
-              <button type="button" class="btn btn-secondary btn-full btn-sm" id="quick-fill-sample-order">
-                + Isi Duet Populer (Pizza + Salad + Sinom)
-              </button>
-            </div>
-
-            <!-- Live Itemized Cart inside Sticky Sidebar -->
-            <div id="online-thumbs-wrap" hidden>
-              <ul class="sc-items-list" id="sc-items-list"></ul>
-
-              <div class="sc-upsell" id="sc-upsell-box" hidden>
-                <span id="sc-upsell-text">Tambah Mam Salad Cup (+0 mnt) &amp; hemat Rp8.000!</span>
-                <button type="button" class="btn-chip-sm" id="sc-upsell-btn">+ Tambah</button>
-              </div>
-
-              <div class="sc-voucher-chip" id="online-voucher-row" hidden>
-                <span aria-hidden="true">✓</span>
-                <strong id="online-voucher-val">DUETSEGAR -Rp8.000</strong>
-              </div>
-            </div>
-
-            <!-- Fresh Green Member Loyalty Stamp Card (Mockup 2!) -->
-            <div class="sc-loyalty-card" id="sc-loyalty-box">
-              <div class="sc-loyalty-head">
-                <strong>Kartu Stempel Member</strong>
-                <span id="sc-stamp-ratio" class="tabular">3/5 Stempel</span>
-              </div>
-              <div class="sc-stamps-row" id="sc-stamps-row" aria-label="Progres kartu stempel loyalitas"></div>
-              <button type="button" class="sc-claim-btn" id="sc-claim-loyalty-btn" hidden>🎁 Klaim Mam Salad Gratis!</button>
-            </div>
-
-            <!-- Inline Quick Order Form (Zero Forced Login!) -->
-            <form id="quick-online-form" class="sc-form" novalidate aria-labelledby="online-summary-title">
-              <fieldset class="radio-fieldset">
-                <legend class="visually-hidden">Metode Ambil atau Kirim</legend>
-                <div class="segmented-2">
-                  <label class="seg-option">
-                    <input type="radio" name="onlineFulfillment" value="Ambil di Outlet (Ruko Mandiri A3)" checked>
-                    <span>Ambil Ruko A3</span>
-                  </label>
-                  <label class="seg-option">
-                    <input type="radio" name="onlineFulfillment" value="Kirim Kurir Lokal">
-                    <span>Kurir Lokal</span>
-                  </label>
+              <!-- Fresh Green Member Loyalty Stamp Card -->
+              <div class="sc-loyalty-card" id="sc-loyalty-box">
+                <div class="sc-loyalty-head">
+                  <strong>Kartu Stempel Member</strong>
+                  <span id="sc-stamp-ratio" class="tabular">4/5 Stempel</span>
                 </div>
-              </fieldset>
-
-              <div class="form-field" id="online-zone-wrap" hidden>
-                <label for="online-delivery-zone">Zona Kirim Krian – Sidoarjo</label>
-                <select id="online-delivery-zone">
-                  <option value="jerukgamping">Mandiri Residence / Jerukgamping (+10 mnt) · Rp5.000 (Gratis ≥100rb)</option>
-                  <option value="krian">Krian Kota / Bypass / Watugolong (+15 mnt) · Rp10.000</option>
-                  <option value="sekitar">Balongbendo / Prambon / Wonoayu (+20 mnt) · Rp15.000</option>
-                  <option value="sidoarjo">Sukodono / Taman / Sepanjang (+25 mnt) · Rp22.000</option>
-                  <option value="lainnya">Area Lainnya (Konfirmasi Admin / GoSend)</option>
-                </select>
+                <div class="sc-stamps-row" id="sc-stamps-row" aria-label="Progres kartu stempel loyalitas"></div>
+                <button type="button" class="sc-claim-btn" id="sc-claim-loyalty-btn" hidden>🎁 Klaim Mam Salad Gratis!</button>
               </div>
 
-              <fieldset class="radio-fieldset">
-                <legend class="visually-hidden">Metode Pembayaran</legend>
-                <div class="segmented-3">
-                  <label class="seg-option">
-                    <input type="radio" name="onlinePayment" value="QRIS" checked>
-                    <span>QRIS</span>
-                  </label>
-                  <label class="seg-option">
-                    <input type="radio" name="onlinePayment" value="Bayar di Outlet / COD">
-                    <span>Kasir/COD</span>
-                  </label>
-                  <label class="seg-option">
-                    <input type="radio" name="onlinePayment" value="Transfer Bank">
-                    <span>Transfer</span>
-                  </label>
+              <!-- Inline Quick Order Form (Zero Forced Login!) -->
+              <form id="quick-online-form" class="sc-form" novalidate aria-labelledby="online-summary-title">
+                <fieldset class="radio-fieldset">
+                  <legend class="visually-hidden">Metode Ambil atau Kirim</legend>
+                  <div class="segmented-2">
+                    <label class="seg-option">
+                      <input type="radio" name="onlineFulfillment" value="Ambil di Outlet (Ruko Mandiri A3)" checked>
+                      <span>Ambil Ruko A3</span>
+                    </label>
+                    <label class="seg-option">
+                      <input type="radio" name="onlineFulfillment" value="Kirim Kurir Lokal">
+                      <span>Kurir Lokal</span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div class="form-field" id="online-zone-wrap" hidden>
+                  <label for="online-delivery-zone">Zona Kirim Krian – Sidoarjo</label>
+                  <select id="online-delivery-zone">
+                    <option value="jerukgamping">Mandiri Residence / Jerukgamping (+10 mnt) · Rp5.000 (Gratis ≥100rb)</option>
+                    <option value="krian">Krian Kota / Bypass / Watugolong (+15 mnt) · Rp10.000</option>
+                    <option value="sekitar">Balongbendo / Prambon / Wonoayu (+20 mnt) · Rp15.000</option>
+                    <option value="sidoarjo">Sukodono / Taman / Sepanjang (+25 mnt) · Rp22.000</option>
+                    <option value="lainnya">Area Lainnya (Konfirmasi Admin / GoSend)</option>
+                  </select>
                 </div>
-              </fieldset>
 
-              <div class="form-field">
-                <label for="online-customer-name">Nama pemesan <span aria-hidden="true">*</span></label>
-                <input type="text" id="online-customer-name" required minlength="2" maxlength="60" autocomplete="name" placeholder="Nama untuk Tiket QR" aria-describedby="online-name-error">
-                <span class="field-error" id="online-name-error" aria-live="polite"></span>
-              </div>
+                <fieldset class="radio-fieldset">
+                  <legend class="visually-hidden">Metode Pembayaran</legend>
+                  <div class="segmented-3">
+                    <label class="seg-option">
+                      <input type="radio" name="onlinePayment" value="QRIS" checked>
+                      <span>QRIS</span>
+                    </label>
+                    <label class="seg-option">
+                      <input type="radio" name="onlinePayment" value="Bayar di Outlet / COD">
+                      <span>Kasir/COD</span>
+                    </label>
+                    <label class="seg-option">
+                      <input type="radio" name="onlinePayment" value="Transfer Bank">
+                      <span>Transfer</span>
+                    </label>
+                  </div>
+                </fieldset>
 
-              <div class="form-field" id="online-address-wrap" hidden>
-                <label for="online-customer-address">Alamat &amp; patokan <span aria-hidden="true">*</span></label>
-                <textarea id="online-customer-address" rows="2" maxlength="250" autocomplete="street-address" placeholder="Perumahan/jalan, blok, nomor rumah &amp; patokan" aria-describedby="online-address-error"></textarea>
-                <span class="field-error" id="online-address-error" aria-live="polite"></span>
-              </div>
+                <div class="form-field">
+                  <label for="online-customer-name">Nama pemesan <span aria-hidden="true">*</span></label>
+                  <input type="text" id="online-customer-name" required minlength="2" maxlength="60" autocomplete="name" placeholder="Nama untuk Tiket QR" aria-describedby="online-name-error">
+                  <span class="field-error" id="online-name-error" aria-live="polite"></span>
+                </div>
 
+                <div class="form-field" id="online-address-wrap" hidden>
+                  <label for="online-customer-address">Alamat &amp; patokan <span aria-hidden="true">*</span></label>
+                  <textarea id="online-customer-address" rows="2" maxlength="250" autocomplete="street-address" placeholder="Perumahan/jalan, blok, nomor rumah &amp; patokan" aria-describedby="online-address-error"></textarea>
+                  <span class="field-error" id="online-address-error" aria-live="polite"></span>
+                </div>
+              </form>
+            </div>
+
+            <div class="sc-footer-pinned">
               <div class="sc-total-row">
                 <span>Total</span>
                 <strong id="online-total-readout" class="tabular">Rp0</strong>
               </div>
 
-              <button type="submit" class="btn btn-primary btn-full" id="lock-queue-submit-btn">
+              <button type="submit" form="quick-online-form" class="btn btn-primary btn-full" id="lock-queue-submit-btn">
                 🎫 Kunci Antrean &amp; Dapat QR
               </button>
               <p class="online-footnote">Tanpa wajib daftar akun · langsung masuk <strong>Dapur KDS</strong> &amp; +1 Stempel!</p>
-            </form>
+            </div>
           </div>
         </aside>
       </div>

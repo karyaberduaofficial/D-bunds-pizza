@@ -3504,8 +3504,8 @@ function init() {
     const nameOk = validateField(onlineName, document.getElementById('online-name-error'), 'Isi nama pemesan minimal 2 karakter.');
     let addrOk = true;
     if (!document.getElementById('online-address-wrap').hidden) addrOk = validateField(onlineAddr, document.getElementById('online-address-error'), 'Isi alamat lengkap & patokan terdekat.');
-    if (!nameOk) { onlineName.focus(); return; }
-    if (!addrOk) { onlineAddr.focus(); return; }
+    if (!nameOk) { onlineName.scrollIntoView({ block: 'center', behavior: 'smooth' }); onlineName.focus(); return; }
+    if (!addrOk) { onlineAddr.scrollIntoView({ block: 'center', behavior: 'smooth' }); onlineAddr.focus(); return; }
 
     const ticket = createDigitalQueueOrder({ customerName: onlineName.value.trim(), customerAddress: onlineAddr.value.trim(), customTimeNote: '', payment: state.paymentMethod });
     document.getElementById('ticket-inline-status').textContent = `Antrean ${ticket.ticketNo} dikunci & masuk Dapur KDS! (+1 Stempel Member)`;
